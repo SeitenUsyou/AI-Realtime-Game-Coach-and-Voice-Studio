@@ -75,13 +75,13 @@ def set_coach_voice(voice, speed, strength):
     return {"ok": True}
 
 
-def ollama(row, model):
+def ollama(row, model, lang="zh"):
     response = local(11434, "/api/chat", {
         "model": model, "stream": False, "format": "json",
-        "messages": [{"role": "user", "content": prompt(row)}],
+        "messages": [{"role": "user", "content": prompt(row, lang)}],
     }, timeout=100)
     try:
         candidate = json.loads(response["message"]["content"])
     except (TypeError, KeyError, json.JSONDecodeError) as exc:
         raise ValueError("本地模型未返回可读的 JSON，请重试或改用本地规则") from exc
-    return normalize_review(candidate, row, "Ollama")
+    return normalize_review(candidate, row, "Ollama", lang)

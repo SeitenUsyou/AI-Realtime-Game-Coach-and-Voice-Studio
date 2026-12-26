@@ -64,7 +64,7 @@ def build(data, root):
         return {"text": speech_text.prepare(line, phonetic=False), "speed": speed}, target, "system"
     if not isinstance(voice, str) or voice not in (refs := voices(root)):
         raise ValueError("未找到这组参考音")
-    req = dict(text=speech_text.prepare(line), lang="ZH", mood=target, emo_alpha=strength,
+    req = dict(text=speech_text.prepare(line), lang="ZH" if re.search(r"[\u3400-\u9fff]", line) else "EN", mood=target, emo_alpha=strength,
                spk_audio_prompt=str(refs[voice]), duration_factor=max(.75, min(1.35, moods.SPEED.get(target, 1)/speed)))
     if data.get("seed") is not None:
         if type(data["seed"]) is not int or not 0 <= data["seed"] <= 2147483647:
@@ -107,7 +107,7 @@ Add-Type -AssemblyName System.Runtime.WindowsRuntime
 [void][Windows.Media.SpeechSynthesis.SpeechSynthesizer,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime]
 [void][Windows.Storage.Streams.DataReader,Windows.Storage.Streams,ContentType=WindowsRuntime]
 $cfg = [IO.StreamReader]::new([Console]::OpenStandardInput(),[Text.Encoding]::UTF8).ReadToEnd() | ConvertFrom-Json
-$voices = @([Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.Language -like "zh-*" } | Sort-Object Language,Id)
+$voices = @([Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.Language -like "zh-*" -or $_.Language -like "en-*" } | Sort-Object -Property @{Expression="Language";Descending=$true},Id)
 if ($cfg.list) {
   ConvertTo-Json -Compress -InputObject @($voices | ForEach-Object { $_.DisplayName + " (" + $_.Language + ")" })
   exit 0

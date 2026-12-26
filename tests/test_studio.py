@@ -94,7 +94,7 @@ class MatchTest(unittest.TestCase):
     def test_no_game_access_by_default(self):
         with patch.object(links,"local",side_effect=AssertionError):
             app=Studio(BASE)
-            self.assertEqual(app.api("live",dict(mode="demo"))["source"], "模拟对局")
+            self.assertEqual(app.api("live",dict(mode="demo"))["source"], "demo")
             for route in ("sync","recap","live"):
                 with self.assertRaises(ValueError):
                     app.api(route,{"mode":"bridge"})

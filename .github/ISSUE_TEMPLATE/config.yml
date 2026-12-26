@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Full manual
+    url: https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/blob/main/docs/manual.en.md
+    about: Every page, button and cue, plus questions and answers
+  - name: 完整说明书
+    url: https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/blob/main/docs/manual.md
+    about: 每个页面、按钮和提示的说明，以及常见问题

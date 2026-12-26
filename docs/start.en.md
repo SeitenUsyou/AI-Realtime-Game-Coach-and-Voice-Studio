@@ -1,0 +1,77 @@
+# Beginner guide
+
+**A coach in your headset while you play League of Legends, and one thing to practise afterwards.** The first line should play within about five minutes. For every button and cue in detail, see the [full manual](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/blob/main/docs/manual.en.md).
+
+## 1 Download and open
+
+1. You need 64-bit Windows 10 or 11. Download the [Windows starter kit](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach-Windows.zip).
+2. Right-click the ZIP and choose **Extract all**. Open the new AI-Game-Coach folder. The files you need start with 00 to 04.
+3. Double-click **01**. A black window opens and stays open while you use the coach. Your browser opens the workbench at [http://127.0.0.1:9897/](http://127.0.0.1:9897/), an address on your own computer.
+4. Switch the language at the top right if needed.
+
+**If Windows shows a warning**, that is because the program is not code-signed. Check that the file came from the project's release page. Section 6 explains how to verify it. If your antivirus reports a threat, stop and tell us.
+
+## 2 Hear the coach without starting the game
+
+1. "Simulated match" is selected at the top left. The champion, health and score come from an invented match.
+2. Click **Turn voice on** and listen for half a minute. The large text is what the coach says. The line below gives the reason and two options.
+3. **Next scene** jumps to the next situation. There are 15.
+
+![Picture 1. The coach and its buttons on the left, the scoreboard on the right, and the log, habit and voice below.](live.en.jpg)
+
+**No sound?** Check your headset and the browser tab first. If no English voice is listed under "Coach voice", press Win + I, open Time & language, then Speech, and add an English voice. Close the black window and open 01 again.
+
+## 3 Connect your own match
+
+1. Click **My LoL match**. The card says "Waiting for a match".
+2. Start League of Legends and enter any match. **Try Practice Tool first**, it affects nobody else.
+3. A few seconds after loading, the card shows "In game" with your champion.
+4. Click **Turn voice on** and return to the game. If the coach talks too much, set "How often" to "Less".
+5. Next time it waits for your match by itself.
+
+**What it reads**: only the match data that Riot's game serves on your own computer. It does not read memory, capture the screen or press keys, and it does not keep any player names.
+
+**It keeps saying "Waiting"?** Make sure the match itself has started. TFT, spectating and replays are not supported. Then open [this address](https://127.0.0.1:2999/liveclientdata/gamestats) in your browser and continue past the certificate notice. If you see text, the game's side works, so please open an issue. If not, restart the game.
+
+## 4 After the match
+
+A few seconds after the game ends, a message offers your review. **Practise next** is the only goal for your next match. The coach reminds you when it starts, then shows whether the number improved. Recent matches are listed at the bottom and stay in this browser.
+
+![Picture 2. The numbers of the match on the left, what to look at and what to practise on the right.](review.en.jpg)
+
+You can also fill in the form by hand. Kill participation is your kills plus assists, divided by the kills of your whole team. If your team has 32 kills and you took part in 24, enter 75.
+
+## 5 Record a line and use your own voice
+
+1. Click **Send to voice studio** on any cue, or type your own line.
+2. Choose a voice, then **Render and play**. Switch the take to B, change the speed and render again.
+3. Play both and download the better WAV. Refreshing the page removes takes.
+
+![Picture 3. Voice and speed on the right, the line on the left, takes A and B below.](voice.en.jpg)
+
+**Your own character voice** is optional. You need an NVIDIA GPU, about 40 GB of free space and a clean recording of 5 to 10 seconds that you have the right to use.
+
+1. Save the recording as a real WAV file named **A.wav** in the folder voices, then actor.
+2. Double-click **02**, read the information and press Y. Wait until it says the installation is complete. This can take long and needs the internet.
+3. Double-click **03** and wait until it says IndexTTS is ready. Then open **01** and choose "actor · reference A".
+4. From then on, open 03 first and then 01.
+
+Read the [model license](https://huggingface.co/IndexTeam/IndexTTS-2.5/blob/main/LICENSE) before you install it.
+
+**Local AI** is optional too. Install [Ollama for Windows](https://ollama.com/download/windows), then use **04** instead of 01. It offers to download a small model of about 1.9 GB.
+
+## 6 If something does not work
+
+**The window of 01 closes at once**: open it from the extracted folder, not from inside the ZIP or from a copy on the desktop.
+
+**The page does not open**: go to [the workbench](http://127.0.0.1:9897/) yourself. If an old black window is still open, close it and try again.
+
+**02 stops half way**: check free space and the internet connection, then run 02 again. Finished downloads are reused. If a path is too long, extract the kit to a shorter folder such as D:\Coach.
+
+**03 reports out of memory**: close large games and other models, then try a short line.
+
+**Check the download**: get SHA256SUMS.txt from the same release page. In PowerShell type Get-FileHash, a space, drag the ZIP into the window and press Enter. Compare the result with the line for the ZIP.
+
+**Remove everything**: delete the folder. Press "Clear" under Recent matches first to remove the history from your browser.
+
+**Still stuck?** [Open an issue](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/issues) with the number you clicked, where it stopped and the last line you saw. Please hide names, accounts and local paths in screenshots.

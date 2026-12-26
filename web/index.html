@@ -1,75 +1,76 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session" content="SESSION_TOKEN">
-<title>AI娘 · AI 游戏内实时教练和角色配音工作台｜英雄联盟（LOL）</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/app.css"><script defer src="/app.js"></script></head>
+<title>AI娘 · AI Realtime Game Coach</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="app.css"><!--STATIC--><script defer src="words.js"></script><script defer src="app.js"></script></head>
 <body>
-<header><div class="bar wrap"><img src="/mark.svg" width="36" alt=""><div class="brand">AI娘 · AI 游戏内实时教练和角色配音工作台<small>目前主要面向《英雄联盟》（LOL）</small></div>
-<nav><button data-tab="live" class="on">实时教练</button><button data-tab="review">赛后复盘</button><button data-tab="voice">角色配音</button></nav>
-<button id="guide" class="link">新手指南</button><button class="status" id="refresh" title="重新检测本机服务">检测服务</button></div></header>
+<header><div class="bar wrap"><img src="mark.svg" width="42" height="42" alt=""><div class="brand"><b data-t="brand"></b><small data-t="brandSub"></small></div>
+<nav><button data-tab="live" class="on" data-t="tabLive"></button><button data-tab="review" data-t="tabReview"></button><button data-tab="voice" data-t="tabVoice"></button></nav>
+<div class="side"><button id="guide" class="link" data-t="guide"></button><button id="refresh" class="link status"></button><button id="lang" class="link" lang="en"></button></div></div></header>
 <main class="wrap">
+<p id="webOnly" class="banner" hidden><span data-t="webOnly"></span> <a data-t="download" href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest" rel="noreferrer" target="_blank"></a></p>
 <section id="live">
-<div class="pitch"><h2>打 LOL 时，让 <em>AI娘</em> 手把手实时教你</h2>
-<p id="pitchNote">点「开启播报」听模拟对局。实战需要另接游戏数据。</p></div>
-<div class="hero">
-<div class="over"><span class="signal">●</span> <b id="source">模拟对局</b> <span class="sep">/</span> <span id="clock">08:00</span></div>
-<h1 id="call">正在接入局面</h1><p id="why"></p>
-<div class="tools"><button id="auto" class="primary" aria-pressed="false">开启播报</button><button id="copyCall">送到配音台　↗</button><button id="ask" hidden>询问本地 AI</button></div>
+<div id="sources" class="segments" role="group"></div>
+<div class="hero" id="hero">
+<div class="call"><div class="over"><span class="dot"></span><b id="phase"></b><span id="clock">--:--</span></div>
+<h1 id="call"></h1><p id="why"></p>
+<div class="tools"><button id="auto" class="primary" aria-pressed="false"></button><button id="copyCall" data-t="copy"></button><button id="ask" data-t="ask" hidden></button><button id="pause"></button><button id="advance" data-t="next"></button><a id="external" target="_blank" rel="noreferrer" href="http://127.0.0.1:9884/" data-t="openOld" hidden></a></div></div>
+<div class="board" id="board"><div class="who"><b id="champ"></b><span id="level"></span></div>
+<div class="life"><i id="hpBar"></i><span id="hp"></span></div>
+<dl><div><dt data-t="kda"></dt><dd id="kda"></dd></div><div><dt data-t="kp"></dt><dd id="kp"></dd></div><div><dt data-t="gold"></dt><dd id="gold"></dd></div><div><dt data-t="cs"></dt><dd id="cs"></dd></div></dl>
+<div class="sides"><div><span data-t="us"></span><span id="usPips"></span></div><div><span data-t="them"></span><span id="themPips"></span></div></div></div>
 </div>
-<div class="strip"><label>局面来源<select id="mode"><option value="demo">模拟对局</option></select></label>
-<button id="pause">暂停演示</button><button id="advance">下一幕 →</button>
-<a id="external" target="_blank" rel="noreferrer" href="http://127.0.0.1:9884/" hidden>打开原副屏 ↗</a>
-<div class="numbers"><span>等级 <b id="level">—</b></span><span>生命 <b id="hp">—</b></span><span>附近友方 <b id="allies">—</b></span><span>可见对手 <b id="enemies">—</b></span></div></div>
+<p id="liveNote" class="muted"></p>
 <div class="grid">
-<article><div class="head"><h2>教练记录</h2><span class="tag">SESSION</span></div>
-<div id="history"><p class="muted">等待第一条提示</p></div><p id="liveNote" class="muted"></p></article>
-<article><div class="head"><h2>播报声音</h2><button id="openVoice" class="link">打开配音台 ↗</button></div>
-<label id="quickVoice">当前音源<select id="liveSpeaker"></select></label>
+<article><h2 data-t="log"></h2><div id="history"></div></article>
+<div class="stack">
+<article class="habit"><h2 data-t="habit"></h2><p id="habitText"></p><div id="habitDots"></div>
+<label><span data-t="habitPick"></span><select id="habitSelect"></select></label></article>
+<article><div class="head"><h2 data-t="speaker"></h2><button id="openVoice" class="link" data-t="studio"></button></div>
+<div class="fields"><label id="quickVoice"><span data-t="current"></span><select id="liveSpeaker"></select></label>
+<label><span data-t="pace"></span><select id="pace"><option value="less" data-t="paceLess"></option><option value="normal" data-t="paceNormal"></option><option value="more" data-t="paceMore"></option></select></label></div>
 <p id="voiceSummary" class="muted"></p>
-<details id="more"><summary>更多设置</summary>
-<div class="head"><h2>游戏键位</h2><button id="editKeys" class="link">自定义</button></div>
-<div id="caps"></div><div class="tools" id="keyTools" hidden><button id="saveKeys">保存到本机</button><button id="reset">恢复默认</button></div>
-<p id="keyHint" class="muted">默认技能 Q W E R，召唤师技能 D F。</p>
-<div id="hotkeys" hidden><hr><small>原副屏快捷键</small><p>F6 问战术　 F7 比强化　 F8 语音开关</p></div></details></article></div>
+<details id="more"><summary data-t="more"></summary>
+<div class="head"><h3 data-t="keys"></h3><button id="editKeys" class="link"></button></div>
+<div id="caps"></div><div class="tools" id="keyTools" hidden><button id="saveKeys" data-t="saveKeys"></button><button id="reset" data-t="reset"></button></div>
+<p id="keyHint" class="muted" data-t="keyHint"></p></details></article></div></div>
 </section>
 <section id="review" hidden>
-<div class="pageTitle"><small>02　/　MATCH REVIEW</small><h1>赛后复盘</h1><p>从一次交战里，选出下一局值得练的一个动作。</p></div>
-<div class="grid review">
-<article><div class="head"><h2>本局数据</h2><button id="sample" class="link">填入示例</button></div>
-<div class="fields"><label>英雄或角色<input id="champ" maxlength="24"></label><label>结果<select id="result"><option>胜</option><option>负</option><option>未知</option></select></label>
-<label>击杀 / 阵亡 / 助攻<input id="kda" placeholder="8/4/16"></label><label>参团率（%）<input id="kp" type="number" min="0" max="100"></label>
-<label>带 3000 金阵亡次数<input type="number" min="0" id="rich_deaths" placeholder="可不填"></label><label>存活 ≤ 25 秒次数<input type="number" min="0" id="short_lives" placeholder="可不填"></label></div>
-<div class="tools"><button class="primary" id="analyze">生成复盘</button><button id="aiReview" hidden>本地 AI 复盘</button><button id="import">导入记录</button><input id="file" hidden type="file" accept=".md,.json"><button id="recap" hidden>读取上局</button></div>
-<p class="muted">接受单局 JSON 或副屏教练 v3 的 Markdown 报告。仅处理所选文件。</p></article>
-<article><div class="head"><h2>教练笔记</h2><span class="tag" id="provider"></span></div>
-<div id="report"></div><div class="tools"><button id="copyReview" class="primary">送到配音台　↗</button><button id="download">保存复盘</button></div></article></div></section>
-<section id="voice" hidden>
-<div class="pageTitle"><small>03　/　VOICE STUDIO</small><h1>角色配音</h1><p>换一个声音，试试同一句台词的不同情绪。</p></div>
+<div class="pageTitle"><h1 data-t="reviewTitle"></h1><p data-t="reviewSub"></p></div>
 <div class="grid">
-<article><div class="head"><h2>录音台词</h2><span id="length" class="tag"></span></div>
-<textarea id="script" maxlength="600" aria-label="录音台词" rows="5" placeholder="输入中文或英文台词，也可以粘贴带有 [温柔] 等情绪标签的句子。">[温柔] 这局辛苦了，下一局我们一起练好进场时机。</textarea>
-<div class="tools"><button id="make" class="primary">合成并试听</button><button id="stop">停止</button><button id="pronounce">查看读音</button></div>
+<article><div class="head"><h2 data-t="data"></h2><button id="sample" class="link" data-t="sample"></button></div>
+<div class="fields"><label><span data-t="champ"></span><input id="champ_" maxlength="24"></label><label><span data-t="result"></span><select id="result"><option value="胜" data-t="win"></option><option value="负" data-t="loss"></option><option value="未知" data-t="unknown"></option></select></label>
+<label><span data-t="kdaLong"></span><input id="kda_" placeholder="8/4/16"></label><label><span data-t="kpLong"></span><input id="kp_" type="number" min="0" max="100"></label>
+<label><span data-t="rich"></span><input type="number" min="0" id="rich_deaths" data-hint="optional"></label><label><span data-t="short"></span><input type="number" min="0" id="short_lives" data-hint="optional"></label></div>
+<div class="tools"><button class="primary" id="analyze" data-t="analyze"></button><button id="aiReview" data-t="aiReview" hidden></button><button id="import" data-t="import"></button><input id="file" hidden type="file" accept=".md,.json"><button id="recap" data-t="recap" hidden></button></div>
+<p class="muted" data-t="dataNote"></p></article>
+<article><div class="head"><h2 data-t="notes"></h2><span class="tag" id="provider"></span></div>
+<p id="progressLine" class="banner" hidden></p><div id="report"></div>
+<div class="tools"><button id="setHabit" class="primary" data-t="habitSet"></button><button id="copyReview" data-t="copy"></button><button id="download" data-t="save"></button></div></article></div>
+<article class="wide"><div class="head"><h2 data-t="history"></h2><div id="historyTools" hidden><button id="exportAll" class="link" data-t="export"></button><button id="clearAll" class="link" data-t="clear"></button></div></div><div id="matches"></div></article>
+</section>
+<section id="voice" hidden>
+<div class="pageTitle"><h1 data-t="voiceTitle"></h1><p data-t="voiceSub"></p></div>
+<div class="grid">
+<article><div class="head"><h2 data-t="script"></h2><span id="length" class="tag"></span></div>
+<textarea id="script" maxlength="600" rows="5"></textarea>
+<div class="tools"><button id="make" class="primary"></button><button id="stop" data-t="stop"></button><button id="pronounce" data-t="pronounce"></button></div>
 <p id="progress" class="muted" role="status"></p>
-<div class="head"><h2>录音对比</h2><span class="tag">A / B</span></div>
-<div id="takes"></div><p class="muted">选择 A 或 B 决定下一次录音存放位置。刷新页面会清空录音，请及时下载。</p></article>
-<article><div class="head"><h2>声音设置</h2><span id="engine" class="tag"></span></div>
-<label>角色与参考音<select id="speaker"></select></label>
-<div class="fields"><label>语气<select id="mood"></select></label><label>录音位置<select id="track"><option>A</option><option>B</option></select></label></div>
-<label>语速 <output id="speedLabel"></output><input id="speed" type="range" min="80" max="125" step="5" value="100"></label>
-<label>情绪强度 <output id="strengthLabel"></output><input id="strength" type="range" min="20" max="100" value="72"></label>
-<label id="seedLine">随机种子<input id="seed" type="number" min="0" max="2147483647" placeholder="留空则随机"></label>
-<div class="tools"><button id="sync" hidden>将音色和参数应用到教练</button></div>
+<h2 data-t="takes"></h2><div id="takes"></div><p class="muted" data-t="takesNote"></p></article>
+<article><div class="head"><h2 data-t="settings"></h2><span id="engine" class="tag"></span></div>
+<label><span data-t="actor"></span><select id="speaker"></select></label>
+<div class="fields"><label><span data-t="mood"></span><select id="mood"></select></label><label><span data-t="track"></span><select id="track"><option>A</option><option>B</option></select></label></div>
+<label><span data-t="speed"></span> <output id="speedLabel"></output><input id="speed" type="range" min="80" max="125" step="5" value="100"></label>
+<label><span data-t="strength"></span> <output id="strengthLabel"></output><input id="strength" type="range" min="20" max="100" value="72"></label>
+<label id="seedLine"><span data-t="seed"></span><input id="seed" type="number" min="0" max="2147483647" data-hint="seedHint"></label>
+<div class="tools"><button id="sync" data-t="sync" hidden></button></div>
 <p id="soundNote" class="muted"></p></article></div>
 </section>
-<footer>本机工作台　<span id="version"></span>　 /　代码 MIT
-<a href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/blob/main/ARTWORK.md" rel="noreferrer" target="_blank">角色设计 · ZipZipPipe / 上善无形　非商业二创 ↗</a><span>仅使用自己拥有或已获授权的声音</span></footer>
+<footer><span data-t="footLocal"></span><span id="version"></span><a href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio" rel="noreferrer" target="_blank" data-t="footCode"></a><p data-t="footRiot"></p></footer>
 <dialog id="start">
-<div class="head"><h2>让 AI娘 手把手实时教你打 LOL</h2><button id="closeGuide">关闭</button></div>
-<p id="checkVoice"></p><p id="checkEngine"></p>
-<ol><li>在「实时教练」点「开启播报」。听到 2 打 3 的提醒时，看看队友能不能赶到，给自己留条退路。</li><li>进入实时教练，点「暂停演示」，用「下一幕」选一句话。默认对局是虚构的。</li>
-<li>点「送到配音台」，检查台词和音源，再点「合成并试听」。</li>
-<li>听完可下载 WAV。改选录音位置 B，换个语速，再录一遍。关闭前请下载。</li></ol>
-<button class="primary" id="tryVoice">去配音台试一句</button>
-<h3>还没有中文声音？</h3><p>按 Win + I，进入「时间和语言 → 语音 → 管理语音 → 添加语音」，安装中文（简体，中国）。安装完成后关闭工作台黑色窗口，重新启动。</p>
-<h3>想用自己的录音？</h3><p>下载 Windows 完整包并全部解压。跟随「00-第一次用请看这里.html」，依次运行 02 安装和 03 启动。想让 AI 写复盘再看 04。默认演示不会读你的 LOL 对局。</p>
-<a href="/guide.html" rel="noreferrer" target="_blank">看带截图的教程，跟着一步一步做 ↗</a></dialog>
-</main><div id="toast" hidden role="alert"></div>
+<div class="head"><h2 data-t="hello"></h2><button id="closeGuide" data-t="close"></button></div>
+<ol><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol>
+<div class="tools"><button class="primary" id="tryLol" data-t="tryLol"></button></div>
+<p id="checkVoice" class="muted"></p><p id="checkEngine" class="muted"></p>
+<h3 data-t="noZh"></h3><p data-t="noZhHow"></p>
+<a id="fullGuide" href="guide.html" rel="noreferrer" target="_blank" data-t="fullGuide"></a></dialog>
+</main><div id="toast" hidden role="alert"><span></span><button hidden data-t="see"></button></div>
 </body></html>

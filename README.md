@@ -1,88 +1,126 @@
-![五位 AI 娘角色横幅](docs/cover.jpg)
+<p align="right"><b>English</b> · <a href="README.zh-CN.md">中文</a></p>
 
-# AI娘 · AI 游戏内实时教练和角色配音工作台
+<p align="center"><img src="web/mark.svg" width="88" alt="Logo: an orange cat with a headset"></p>
 
-## 打 LOL 时，让 AI娘 手把手实时教你
+<h1 align="center">AI Realtime Game Coach &amp; Voice Studio</h1>
 
-**目前主要面向《英雄联盟》（LOL）。接入实时局面并开启播报后，你一边打，AI娘 一边用你选的声音提醒你。** 打团来不及读字时，先听一句最要紧的。想弄明白为什么，再看屏幕上的解释。
+<p align="center"><b>A voice coach for League of Legends that runs on your own PC.</b><br>
+It says one short sentence when it matters, then helps you practise one habit in the next game.</p>
 
-[**下载 Windows 新手包**](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach-Windows.zip)　·　[一步一步看图操作](docs/start.md)　·　[发布与校验](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest)　·　[English](README.en.md)　·　[反馈问题](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/issues)
+<p align="center">
+<a href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/actions/workflows/check.yml"><img src="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/actions/workflows/check.yml/badge.svg" alt="Tests"></a>
+<a href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest"><img src="https://img.shields.io/github/v/release/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio" alt="Latest release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-| 这一刻你在想 | 耳机里会听到什么 | 看完提示就能试的动作 |
-| --- | --- | --- |
-| 这波该不该接？ | 「附近是 2 打 3，留意退路。」 | 看看队友离你多远，先拉开，等支援到位 |
-| 残血了还要不要追？ | 「剩余生命 23%，小心下一轮伤害。」 | 先找安全位置，把位移留给撤退 |
-| 团战站哪儿？ | 「留意前排的位置，跟队友保持能互相支援的距离。」 | 看一眼前排和自己的距离，再往前走 |
+<p align="center">
+<a href="https://seitenusyou.github.io/AI-Realtime-Game-Coach-and-Voice-Studio/?lang=en"><b>▶ Try it in your browser</b></a> ·
+<a href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach-Windows.zip"><b>Download for Windows</b></a> ·
+<a href="docs/start.en.md">Beginner guide</a> ·
+<a href="docs/manual.en.md">Full manual</a>
+</p>
 
-**现在就能听。** 打开 01，点「开启播报」，在模拟对局里听 AI娘 随局面变化给提示。打完再把战绩填进去，让教练挑一件下局值得练的事。喜欢哪种声音，去配音台录两版再选。
+![The coach following a simulated match](docs/demo.en.gif)
 
-**接入实战前请注意**　公开版默认播放模拟对局，不会自动读取 LOL。真实对局需要另接游戏允许的数据源或已有的副屏教练 v3。基础播报用 Windows 声音，封面角色没有附带音源。
+## What it does
 
-**基础功能在自己电脑上运行，无需注册、密钥或模型下载。** 看[带截图的新手教程](docs/start.md)，从解压到听见第一句提醒，一步一步跟着做。
-
-## 从这里开始
-
-Windows x64 用户下载上方 ZIP，右键「全部解压」，打开解压后的文件夹。双击 **00-第一次用请看这里.html** 看离线图文教程，或者双击 **01-打开工作台.cmd**。保留打开的窗口，浏览器会进入[本机工作台](http://127.0.0.1:9897/)。右上角「新手指南」可以检查声音和角色服务。只试基础功能也可单独下载 [EXE](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach.exe)。程序未签名，发布页提供 SHA-256。
-
-| 想做什么 | 怎么开始 | 额外准备 |
-| --- | --- | --- |
-| 看教练如何判断局面 | 01 → 暂停演示 → 下一幕 | 自带 6 幕模拟对局 |
-| 导出第一条中文 WAV | 送到配音台 → 合成并试听 → 下载 WAV | Windows 中文语音包，缺少时看[第 2 节](docs/start.md) |
-| 给自己刚打完的一局写复盘 | 赛后复盘 → 填数字或导入报告 → 生成复盘 | 无需接游戏或大模型 |
-| 用自己的声音做角色 | 02 安装一次，再开 03 和 01 | NVIDIA 显卡、联网下载模型、授权 WAV，见[第 3 节](docs/start.md) |
-| 让本地 AI 回答问题 | 安装 Ollama 后用 04 启动 | 单独下载本地模型，见[第 4 节](docs/start.md) |
-| 接入实战数据 | [实时数据接口](docs/connect.md)或已有副屏教练 v3 | 本项目不提供私有客户端，不自动读取游戏 |
-
-## 01　实时教练 · 忙的时候，先听最重要的一句
-
-![模拟对局中的实时建议、局面与播报声音](docs/live.jpg)
-
-- **看见建议的依据。** 对局时钟、等级、剩余生命、附近友方和可见对手同屏显示。生命过低、局部人数劣势、交战、阵亡、升级和空档都有对应建议与解释。
-- **减少重复打扰。** 播报可单独开关，连续相同的提示会合并。播报模块按优先级、主题和间隔筛选，交战时优先短句。刚错过一条，最近四条教练记录可单独送去配音。
-- **零准备体验节奏。** 内置演示每 8 秒切换一幕，支持暂停、继续、手动切换。在教练页换播报声音，配音台也会同步选择。
-- **接入自己的数据。** 每秒检查本机 JSON，超过 10 秒未更新会停止沿用旧数据。可选本地模型回答当前局面问题，数据发生显著变化时丢弃过期回答。
-- **已有副屏的用户**可查看兼容客户端提供的建议、跳转原副屏和读取上局。实战期间让原客户端负责播报，局外经确认可同步角色、参考音、语速与情绪强度，并回读检查。
-
-## 02　赛后复盘 · 把一整局变成一个能练的动作
-
-![从示例对局生成观察、回看重点、下局练习和角色口播](docs/review.jpg)
-
-- **少填也能用。** 输入角色、胜负、击杀 / 阵亡 / 助攻和参团率。带 3000 金阵亡次数、存活不超过 25 秒的次数可选填。也能导入[单局 JSON](examples/match.json) 或兼容教练 v3 的 Markdown 报告。
-- **读完知道下一局要做什么。** 一份笔记包含本局观察、值得回看、下局练习和角色口播。修改数据后重新生成，防止保存过时的结论。
-- **方便回看和分享。** 导出含数据和笔记的 JSON，可再次导入数据。口播能直接带入配音台，文字可继续修改。可选 Ollama 本机复盘或读取已连接副屏的赛后结论。
-
-## 03　角色配音 · 同一句台词，听完再选
-
-![两个 Windows 中文声音的 A/B 录音与 WAV 下载](docs/voice.jpg)
-
-| 功能 | 带来的便利 |
+| When | What you get |
 | --- | --- |
-| 独立台词编辑 | 可直接输入最多 600 字，也可从提示或复盘带入。覆盖正在编辑的台词前会询问 |
-| 本机声音 | 自动发现 Windows 中文语音，可试听和导出 WAV。浏览器本机语音可快速试听 |
-| A/B 两条录音 | 分开合成、播放、载入参数和下载。重新录一条时另一条保留。刷新前请先下载 |
-| 读音预览 | 合成前检查比分、百分数、KDA 和部分多音字的朗读处理，保留原稿 |
-| 语速和风格 | 0.80–1.25 倍语速。接角色引擎后可调 20%–100% 情绪强度、指定随机种子或保留原声 |
-| 多角色和参考音 | 每个角色可放 A、B、C 三种参考音，另配情绪片段。可在同一台电脑维护多组自有声库 |
-| 情绪匹配 | 支持平静、温柔、甜美、俏皮、高兴、激动、自信、调侃、焦急、生气、伤心。可用中英文标签或自动判断。参考音不足时回退到相近语气或原声，录音条标出结果 |
-| 导出与试听控制 | 活动录音可停止试听，切换页面会停止播放。已开始的引擎推理可能继续完成 |
+| **During a match** | Spoken cues at key moments: "They are 3 players down. This is a window." The screen adds two options and leaves the choice to you |
+| **After a match** | An automatic review built from your own numbers. It ends with **one** habit for next time |
+| **When the next match starts** | A reminder of that habit, and afterwards a comparison: did the number improve? |
+| **Any time** | A voice studio: record a line in two versions, compare them, download the WAV |
 
-## 运行与开发
+- **Free, and nothing to sign up for.** No account, API key, ads or analytics.
+- **No language model required.** Cues and reviews come from written rules, and the manual lists [every one of them](docs/manual.en.md#4-when-the-coach-speaks). A local model through Ollama is optional.
+- **English and Chinese**, on screen and in the voice.
+- **Your own character voice**, if you like: an optional local engine speaks from recordings you have the right to use.
 
-源代码需要 Python 3.10 或更高版本，主程序只用标准库。下载并解压[源码 ZIP](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/archive/refs/heads/main.zip)，在项目文件夹执行 `python run.py`，Windows 也可双击 `start.cmd`。
+## Start in one minute
 
-| 命令 | 作用 |
+1. Download [AI-Game-Coach-Windows.zip](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach-Windows.zip) and extract everything.
+2. Double-click `01-打开工作台.cmd`. Your browser opens the workbench. Press **EN** at the top right if you want English.
+3. Press **Turn voice on** and listen to the simulated match. For real games choose **My LoL match**, then play as usual.
+
+The program is not code-signed yet, so Windows may show a warning. Each release lists SHA-256 checksums.
+
+<details><summary><b>Run from source instead</b> (Python 3.10+, no packages to install)</summary>
+
+```sh
+git clone https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio.git
+cd AI-Realtime-Game-Coach-and-Voice-Studio
+python run.py
+```
+
+</details>
+
+## One habit at a time
+
+Most reviews list ten mistakes, and nobody can work on ten things at once. This coach picks one habit that your last match showed most clearly, for example *spend your gold before you reach 3000*. You can choose another.
+
+| Review after a match | Voice studio |
 | --- | --- |
-| `python run.py --feed frame.json` | 使用自己的事件源，另附[示例写入器](examples/replay.py) |
-| `python run.py --model 模型名` | 启用本机 Ollama 问答和复盘 |
-| `python run.py --install-voice` / `--start-voice` | 在 Windows x64 安装或启动可选的 IndexTTS 2.5 环境 |
-| `python run.py --assets 声库根目录` | 扫描当前声库 |
-| `python run.py --bridge` | 显式连接已有的副屏教练 v3 |
-| `python -B -m unittest discover -s tests -v` | 运行自动化测试 |
+| ![Review page](docs/review.en.jpg) | ![Voice studio](docs/voice.en.jpg) |
 
-工作台只监听本机地址。设置保存在浏览器，录音保存在当前页面内存。外部引擎可能独立记录日志或联网。仅使用获授权的声音和游戏数据，不要提交真人录音、密钥或个人记录。详见[接入指南](docs/connect.md)、[贡献说明](CONTRIBUTING.md)和[更新记录](CHANGELOG.md)。
+## How it works
 
-## 署名与许可
+```mermaid
+flowchart LR
+  A[League match] -- official local API<br>once a second --> B[Player names removed]
+  B --> C[Written rules<br>choose the moment]
+  C --> D[Voice and explanation]
+  C -- match ends --> E[Review]
+  E --> F[One habit]
+  F -- next match --> C
+```
 
-[MIT](LICENSE) 适用于项目代码。横幅为 AI 辅助创作的非商业二创，角色设计来自 [ZipZipPipe](https://www.pixiv.net/artworks/148186519)，DeepSeek 鲸鱼娘原型来自上善无形。图片、外部模型和声音单独适用各自条款，详见[插画署名与使用范围](ARTWORK.md)。封面不代表内置对应角色音源。
+The demo is not a video. A scripted match goes through the same code as a real one, so what you hear in the demo is what the rules would say in a game.
 
-This project is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+## Fair play and privacy
+
+- It reads only the [Live Client Data API](https://developer.riotgames.com/docs/lol) that League of Legends itself serves on your PC during a match.
+- **No memory reading, screen capture, code injection or simulated input.**
+- **Left out on purpose, following Riot's policy:** enemy ultimate and Flash timers, augment win rates, skill ratings, and revealing hidden players.
+- Player names are dropped as soon as the data arrives. Match summaries stay in your browser.
+
+Details: [where data goes](docs/manual.en.md#12-where-data-goes) and [Riot's rules](docs/manual.en.md#13-riots-rules-and-account-safety).
+
+## Documentation
+
+| I want to | Read |
+| --- | --- |
+| Get going, with pictures | [Beginner guide](docs/start.en.md) |
+| Know every page, button and cue | [Full manual](docs/manual.en.md) |
+| Build on it or connect my own data | [For developers](docs/connect.en.md) |
+| See what changed | [Changelog](CHANGELOG.md) |
+| Help out | [Contributing](CONTRIBUTING.md) |
+
+## For people who build League tools
+
+Testing against the Live Client Data API normally means starting a match. This repository includes a small simulator that works with **any** tool:
+
+```sh
+python run.py --simulate 2998
+curl http://127.0.0.1:2998/liveclientdata/allgamedata
+```
+
+It plays a scripted match with a death, a multikill, objectives and a game end, using invented champions. [More about the simulator](docs/connect.en.md#develop-without-launching-league).
+
+## Status
+
+An early project, maintained by one person with AI assistance.
+
+| Part | Checked with |
+| --- | --- |
+| Reading a match | Riot's published sample data and the built-in simulator. **Reports from real matches are very welcome** |
+| Cues, reviews, habits | Automated tests on Linux and Windows |
+| Windows voices, packaged program | Automated build and start-up test on Windows |
+| Character voice engine | Optional. Needs an NVIDIA GPU and a separate download |
+
+Next: feedback from real matches, better wording of cues, more habits. TFT and other games are not supported today. Ideas and bug reports go to [Issues](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/issues), in English or Chinese.
+
+## License
+
+Code, logo and pictures are [MIT](LICENSE). See [ARTWORK.md](ARTWORK.md) for earlier releases.
+
+AI Realtime Game Coach & Voice Studio isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

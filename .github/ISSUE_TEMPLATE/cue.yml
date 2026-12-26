@@ -1,0 +1,16 @@
+name: Cue idea · 提示建议
+description: Something the coach should say, or say better · 希望教练多说一句，或换个说法
+title: "[Cue] "
+labels: [cue idea]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: When should it appear? · 什么时候出现？
+      description: Only things the player can already see. Enemy cooldown timers are not possible. · 只能用玩家已经看得到的信息，不能推算敌方冷却。
+    validations: {required: true}
+  - type: textarea
+    id: words
+    attributes:
+      label: What should it say, and which two options would it offer? · 说什么？给哪两个选择？
+    validations: {required: true}

@@ -38,3 +38,5 @@ Thumbs.db
 *.part
 
 runtime/
+site/
+theme/
