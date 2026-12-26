@@ -2,7 +2,7 @@
 
 # AI 游戏内实时教练和角色配音工作台
 
-[English](README.en.md) · [下载源码 ZIP](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/archive/refs/heads/main.zip) · [接入指南](docs/connect.md) · [反馈问题](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/issues) · [MIT](LICENSE)
+[Windows 便携版](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest) · [English](README.en.md) · [下载源码 ZIP](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/archive/refs/heads/main.zip) · [接入指南](docs/connect.md) · [反馈问题](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/issues) · [MIT](LICENSE)
 
 **附近是 2 打 3，留意退路。** 把这句提醒送到配音台，试试焦急和冷静两种语气。下一次，选你听着更清楚的那种。
 
@@ -10,7 +10,9 @@
 
 ## 一分钟试用
 
-下载并解压源码，安装 [Python 3.10 或更新版本](https://www.python.org/downloads/)。Windows 双击 **start.cmd**，或在项目目录运行以下命令。主程序仅依赖 Python 标准库。
+**Windows 便携版**　从[发布页](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest)下载并运行 **AI-Game-Coach.exe**，无需安装 Python。程序未签名，发布页提供 SHA-256 校验值。
+
+**源码运行**　下载并解压源码，安装 [Python 3.10 或更新版本](https://www.python.org/downloads/)。Windows 双击 **start.cmd**，或在项目目录运行以下命令。主程序仅依赖 Python 标准库。
 
 ```sh
 python run.py

@@ -8,6 +8,8 @@ Turn a live coaching cue or post-match note into a line of character dialogue. T
 
 ## Run
 
+Windows users can also download the [portable executable](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest). No Python installation is needed for that build. The executable is unsigned. Compare its SHA-256 checksum with the attached file.
+
 Use Python 3.10+ and run `python run.py` in the extracted folder. Windows users can double-click `start.cmd`. The core has no pip dependencies. Open [the local page](http://127.0.0.1:9897/) and keep the console running.
 
 The built-in match is fictional. Start with **实时教练** (Live), choose **下一幕** (Next scene), then **送到配音台** (Send to studio). Under **角色配音** (Voice), record A and B. Use **赛后复盘** (Review) to import a [sample summary](examples/match.json). The offline coach uses deterministic rules. Generative AI is optional.

@@ -1,0 +1,81 @@
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+permissions:
+  contents: read
+concurrency:
+  group: public-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - id: version
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
+          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid version' }
+          $current = python -B -c "import studio; print(studio.__version__)"
+          if ($current -ne $version) { throw 'Package and release versions must agree' }
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+      - run: python -X utf8 -m unittest discover -s tests -v
+      - run: node --check web/app.js
+      - name: Build and verify the Windows executable
+        shell: pwsh
+        run: |
+          python -m pip install "pyinstaller>=6.10,<7"
+          python -m PyInstaller --onefile --name AI-Game-Coach --add-data "web;web" --add-data "examples/match.json;examples" run.py
+          $app = Start-Process -FilePath .\dist\AI-Game-Coach.exe -ArgumentList '--no-browser','--port','9897' -PassThru -WindowStyle Hidden
+          try {
+            $page = $null
+            foreach ($i in 1..40) {
+              Start-Sleep -Milliseconds 500
+              try { $page = Invoke-WebRequest -Uri http://127.0.0.1:9897/ -TimeoutSec 2; break } catch {}
+            }
+            if (!$page -or $page.Content -notmatch 'VOICE STUDIO') { throw 'Packaged server failed' }
+          } finally {
+            if (!$app.HasExited) { taskkill.exe /T /F /PID $app.Id }
+          }
+          $hash = (Get-FileHash .\dist\AI-Game-Coach.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  AI-Game-Coach.exe" | Set-Content .\dist\SHA256SUMS.txt -Encoding ascii
+          Copy-Item -LiteralPath LICENSE -Destination dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-build
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-build
+          path: dist
+      - name: Publish a new immutable version number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          gh release create "$TAG" AI-Game-Coach.exe SHA256SUMS.txt LICENSE \
+            --target "$GITHUB_SHA" --title "AI 游戏内实时教练和角色配音工作台 $TAG" \
+            --notes "Windows 便携版。下载 AI-Game-Coach.exe 即可启动本机工作台，无需安装 Python。首次运行使用模拟对局。真实数据、生成式 AI 与自定义角色音源需另行接入。程序未做代码签名，请对照 SHA256SUMS.txt 校验下载文件。
+
+          Portable Windows build. The demo uses fictional events. Live data, local AI and character voices require separate adapters. The executable is unsigned.
+
+          [中文接入指南](https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/connect.md) · [English](https://github.com/$GH_REPO/blob/$GITHUB_SHA/README.en.md)"
