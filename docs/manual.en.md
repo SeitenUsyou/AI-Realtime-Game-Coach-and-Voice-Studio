@@ -240,7 +240,7 @@ What it does, in order:
 | Download the whole voice track as WAV | For cutting it yourself |
 | Clear these results | Deletes the working folder. Clips saved to a character stay |
 
-**What you need**: Windows x64 and about 12 GB of space. An NVIDIA card makes it much faster: an RTX 4090 needed 35 seconds for six and a half minutes of material and about 2.4 GB of graphics memory. It works without one, only slower. On a processor with 4 cores, one minute of material takes 6 to 12 minutes.
+**What you need**: Windows x64 and about 12 GB of space. An NVIDIA card makes it much faster: an RTX 4090 needed 35 seconds for six and a half minutes of material and about 2.4 GB of graphics memory. It works without one, only slower. On a processor with 4 cores, one minute of material takes 6 to 15 minutes.
 
 **What is downloaded**: nothing until you click "Download and install". Everything goes to `runtime/prep`. Delete that folder to uninstall.
 
