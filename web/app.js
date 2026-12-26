@@ -33,7 +33,7 @@ async function call(name, body={}, signal) {
   if (window.staticApi) return window.staticApi(name, body);
   const response = await fetch("/api/"+name, {method:"POST",signal,headers:{"X-Studio":token,"Content-Type":"application/json"},body:JSON.stringify(body)});
   if (!response.ok) throw Error((await response.json()).error || T("refresh"));
-  return name==="render" ? response : response.json();
+  return response.headers.get("Content-Type").startsWith("audio/") ? response : response.json();
 }
 const api = (name, body={}, signal) => call(name, {lang, ...body}, signal);
 function bind(id, action) {
@@ -419,7 +419,7 @@ async function init(first=false) {
     mode=info.web?"demo":info.connected?"bridge":info.feed?"feed":before==="lol"?"lol":"demo";
     await fill(await api("sample"));
   }
-  paintTakes();paintHabit();paintMatches();restart();
+  paintTakes();paintHabit();paintMatches();restart();window.paintPrep?.();
 }
 bind("guide",()=>$("start").showModal());
 bind("closeGuide",()=>$("start").close());

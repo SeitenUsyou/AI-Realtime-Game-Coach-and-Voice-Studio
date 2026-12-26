@@ -7,7 +7,7 @@ The core is Python 3.10+ and the standard library. The page is plain HTML, CSS a
 ```sh
 python run.py                                      # the workbench
 python -B -m unittest discover -s tests -v         # all tests, no game or GPU needed
-node --check web/app.js && node --check web/words.js
+node --check web/app.js && node --check web/words.js && node --check web/prep.js
 ```
 
 ## Develop without launching League
@@ -40,6 +40,8 @@ It uses plain HTTP on loopback, while the game uses HTTPS with Riot's own certif
 | `studio/review.py` | Reviews, habit selection, comparison |
 | `studio/live.py` | Custom JSON feed and the local model |
 | `studio/voice.py`, `moods.py`, `speech_text.py` | Voices, moods and Chinese pronunciation |
+| `studio/prep.py`, `setup_prep.py` | "Prepare a voice": installing, one job at a time, saving a character |
+| `studio/prep_worker.py`, `prep_net.py` | Run in a separate Python: read the file, remove music and echo, cut clips |
 | `web/words.js` | Interface text in both languages |
 
 **Adding a cue** takes three steps: add the sentence to `CUES`, add its condition to `tracker.py`, describe it in `tools/build_docs.py` and run that script. A test makes sure that each cue offers a choice and exists in both languages.

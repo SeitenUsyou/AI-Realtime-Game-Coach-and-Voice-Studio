@@ -39,7 +39,7 @@ def main():
         else:
             raise SystemExit("The packaged server did not start")
         token = re.search(r'name="session" content="(\w+)"', page)[1]
-        for name in ("app.js", "words.js", "tick.js", "app.css", "mark.svg", "guide.html", "guide.en.html", "live.jpg", "live.en.jpg"):
+        for name in ("app.js", "words.js", "tick.js", "prep.js", "app.css", "mark.svg", "guide.html", "guide.en.html", "live.jpg", "live.en.jpg"):
             assert len(urllib.request.urlopen(HOME + name, timeout=5).read()) > 100, name
         status = ask("status", token)
         assert status["version"] == VERSION, status["version"]

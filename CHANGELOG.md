@@ -1,9 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
+**Prepare a voice.** Turn your own recording or video into a character voice: the Voice studio removes background music and echo, cuts reference clips and saves the one you choose.
+
+- Two open models do the work on your own computer. They are downloaded only when you ask for it, about 1.9 GB if the character engine is installed.
+- Compare every clip before and after, then save it as a reference or as a mood clip. No files to rename or move.
+- New lessons with a picture in the beginner guide and in section 8 of the manual, including which material works and which does not.
+- The web demo has a before and after sample.
 - The web demo now speaks with three sample coach voices in English and Chinese. Pick one and listen. 网页演示新增三个教练声音，可以直接试听。
 - Fixed: the sample match showed a Chinese champion name in English.
+
+**0.3.0 中文说明**
+
+- **新增「处理素材」。** 在「角色配音」里放进自己的录音或视频，去掉背景音乐和回声，切成参考音，听过再保存成角色，不用自己改名和搬文件。
+- 两个开源模型都在自己电脑上运行，点了安装才会下载。装过角色引擎的话约 1.9 GB。
+- 图文教程和说明书第 8 节新增一步一步的做法，也写明哪些素材效果好，哪些做不到。
+- 网页演示可以听处理前后的对比。
 
 ## 0.2.0
 

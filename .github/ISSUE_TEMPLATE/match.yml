@@ -10,7 +10,7 @@ body:
     id: mode
     attributes:
       label: Mode, champion and app version · 模式、英雄和程序版本
-      placeholder: ARAM, Lux, 0.2.0
+      placeholder: ARAM, Lux, 0.3.0
     validations: {required: true}
   - type: dropdown
     id: connected

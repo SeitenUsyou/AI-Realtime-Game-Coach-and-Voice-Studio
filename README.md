@@ -35,7 +35,7 @@ It says one short sentence when it matters, then helps you practise one habit in
 - **Free, and nothing to sign up for.** No account, API key, ads or analytics.
 - **No language model required.** Cues and reviews come from written rules, and the manual lists [every one of them](docs/manual.en.md#4-when-the-coach-speaks). A local model through Ollama is optional.
 - **English and Chinese**, on screen and in the voice.
-- **Your own character voice**, if you like: an optional local engine speaks from recordings you have the right to use.
+- **Your own character voice**, if you like: an optional local engine speaks from recordings you have the right to use. Music or echo in the recording? [Prepare a voice](docs/manual.en.md#preparing-material-removing-music-and-echo) removes both and cuts the clips for you.
 
 ## Start in one minute
 
@@ -117,11 +117,12 @@ An early project, maintained by one person with AI assistance.
 | Cues, reviews, habits | Automated tests on Linux and Windows |
 | Windows voices, packaged program | Automated build and start-up test on Windows |
 | Character voice engine | Optional. Needs an NVIDIA GPU and a separate download |
+| Prepare a voice | Tried on one Windows PC with an RTX 4090 and on Linux without a graphics card. Optional download |
 
 Next: feedback from real matches, better wording of cues, more habits. TFT and other games are not supported today. Ideas and bug reports go to [Issues](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/issues), in English or Chinese.
 
 ## License
 
-Code, logo and pictures are [MIT](LICENSE). See [ARTWORK.md](ARTWORK.md) for earlier releases.
+Code, logo and pictures are [MIT](LICENSE). See [ARTWORK.md](ARTWORK.md) for earlier releases. The optional voice engine and the models of "Prepare a voice" are downloaded from their authors and [keep their own licenses](docs/manual.en.md#8-using-your-own-character-voice).
 
 AI Realtime Game Coach & Voice Studio isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

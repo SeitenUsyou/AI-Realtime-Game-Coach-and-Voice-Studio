@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 HOME = Path(__file__).resolve().parents[1]
-IMAGES = ("live.jpg", "voice.jpg", "review.jpg", "live.en.jpg", "voice.en.jpg", "review.en.jpg")
+IMAGES = ("live.jpg", "voice.jpg", "review.jpg", "prep.jpg", "live.en.jpg", "voice.en.jpg", "review.en.jpg", "prep.en.jpg")
 
 
 GUIDES = {"zh": "docs/start.md", "en": "docs/start.en.md"}

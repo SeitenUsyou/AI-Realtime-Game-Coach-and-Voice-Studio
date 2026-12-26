@@ -34,6 +34,17 @@ zh: {
   hello:"三步开始", close:"关闭", s1:"点「开启播报」，先听模拟对局里的教练怎么提醒。", s2:"选「我的 LOL 对局」，再打开游戏。进入对局后会自动开始，训练模式也能试。", s3:"打完看「赛后复盘」。教练会挑一件事，下局开始时提醒你，打完再对比有没有进步。",
   noZh:"还没有中文声音？", noZhHow:"按 Win + I，进入「时间和语言 → 语音 → 添加语音」，安装中文（简体，中国），再重新打开工作台。", fullGuide:"看带截图的完整教程 ↗", tryLol:"连接我的 LOL 对局",
   voicesFound:"已找到 {n} 个 Windows 语音，可直接合成 WAV。", voicesNone:"没找到新版 Windows 语音。可以先用浏览器语音试听。", refs:"角色参考音 {n} 份", rules:"使用内置规则", model:"本地模型 {m}",
+  toPrep:"用自己的录音或视频做一个角色 ↓", prepTitle:"处理素材", prepSub:"录音或视频里有背景音乐、有回声？在这里去掉，切成参考音，直接做成角色。", prepRights:"只处理自己的声音，或对方同意你使用的声音。素材只在这台电脑上处理，读完就删掉副本，原文件不动。",
+  prepNeed:"第一次用需要安装素材工具。会下载大约 2.3 GB，有 NVIDIA 显卡时大约 4.5 GB。装好了角色引擎的话会共用，只下载 1.9 GB。", prepInstall:"下载并安装", prepWhat:"会下载什么",
+  prepParts:"Python 和 PyTorch，用来运行模型。装过角色引擎就直接共用。|PyAV，用来读音频和视频。|去背景音乐的模型 Mel-Band RoFormer，作者 Kimberley Jensen，MIT 许可。|去回声的模型，作者 anvuew，GPL-3.0 许可。|全部放在 runtime/prep 文件夹，删掉它就是卸载。",
+  prepPick:"选择音频或视频", prepNone:"也可以把文件拖到这里", prepFrom:"从几分几秒开始（可不填）", prepTo:"到几分几秒结束（可不填）", prepTime:"例如 1:05", prepMusic:"去掉背景音乐", prepEcho:"去掉回声", prepGo:"开始处理",
+  prep_start:"正在准备…", prep_upload:"正在读入文件", prep_tools:"正在准备安装工具…", prep_runtime:"正在安装运行环境，通常要几分钟…", prep_check:"正在检查运行环境…", prep_vocals:"正在下载去音乐模型", prep_dry:"正在下载去回声模型", prep_read:"正在读取声音", prep_music:"正在去掉背景音乐", prep_echo:"正在去掉回声", prep_cut:"正在挑选参考音…",
+  prepLeft:"，大约还要 {n} 分钟", prepSoon:"，不到 1 分钟", prepSlow:"没有可用的 NVIDIA 显卡，正在用处理器算，会比较慢。", prepReady:"素材工具装好了，选一个文件试试", prepStopped:"已停止",
+  prepFound:"找到 {n} 段。先听，挑一段只有一个人说话、没有杂音的。5 到 10 秒最合适。", prepLong:"素材很长，这次只处理了 30 分钟。想处理后面的部分，请填开始时间。",
+  prepAfter:"听处理后", prepBefore:"听原声", prepUse:"选这段", prepChosen:"已选", prepSec:"{n} 秒", prepQuiet:"原来就很干净", prepSome:"去掉了一些背景声", prepLoud:"原来的背景声很大，请仔细听",
+  prepWho:"角色名，用小写英文", prepSlot:"保存为", slotRef:"参考音 {s}", slotMood:"语气片段：{m}", prepKeep:"保存到角色", prepExists:"这个角色已经有参考音 {s}。要换成这一段吗？",
+  prepSaved:"已保存到 {f}。", prepUseUp:"上面的角色列表里已经选好它了。", prepEngine:"要让它说话，还需要角色引擎：没装过先运行 02，装过就打开 03。", prepAll:"下载整段人声 WAV", prepClear:"清空这次的结果", prepAgain:"处理新的素材会清空这次的结果。继续吗？",
+  prepDemo:"网页演示只能听效果。处理自己的素材需要下载 Windows 版。",
   webOnly:"网页演示只有模拟对局。下载后才能连接你的 LOL 对局和导出 WAV。", download:"下载 Windows 版 ↗", idle:"平稳"
 },
 en: {
@@ -69,6 +80,17 @@ en: {
   hello:"Three steps", close:"Close", s1:"Click “Turn voice on” and hear how the coach talks during the simulated match.", s2:"Choose “My LoL match”, then start the game. It connects by itself once you are in. Practice Tool works too.", s3:"Open “Review” afterwards. The coach picks one habit, reminds you next game and shows whether it improved.",
   noZh:"Need another voice?", noZhHow:"Press Win + I, open Time & language → Speech → Add voices, install one, then reopen the workbench.", fullGuide:"Open the full guide ↗", tryLol:"Connect my LoL match",
   voicesFound:"Found {n} Windows voices. WAV export is ready.", voicesNone:"No modern Windows voice found. Browser voices still work for preview.", refs:"{n} reference voices", rules:"built-in rules", model:"local model {m}",
+  toPrep:"Make a character from your own recording or video ↓", prepTitle:"Prepare a voice", prepSub:"Does your recording or video have background music or echo? Remove both here, cut reference clips and turn them into a character.", prepRights:"Use only your own voice, or a voice whose owner agreed. Everything stays on this computer. The working copy is deleted once it has been read, and your original file is not touched.",
+  prepNeed:"The first time, the material tool must be installed. It downloads about 2.3 GB, or about 4.5 GB with an NVIDIA card. If the character engine is installed, its parts are reused and only 1.9 GB is downloaded.", prepInstall:"Download and install", prepWhat:"What will be downloaded",
+  prepParts:"Python and PyTorch to run the models. Reused if the character engine is installed.|PyAV to read audio and video.|The music removal model Mel-Band RoFormer by Kimberley Jensen, MIT license.|The echo removal model by anvuew, GPL-3.0 license.|Everything goes to the folder runtime/prep. Delete it to uninstall.",
+  prepPick:"Choose audio or video", prepNone:"You can also drop a file here", prepFrom:"Start at (optional)", prepTo:"End at (optional)", prepTime:"e.g. 1:05", prepMusic:"Remove background music", prepEcho:"Remove echo", prepGo:"Start",
+  prep_start:"Getting ready…", prep_upload:"Loading the file", prep_tools:"Preparing the installer…", prep_runtime:"Installing the runtime. This usually takes a few minutes…", prep_check:"Checking the runtime…", prep_vocals:"Downloading the music removal model", prep_dry:"Downloading the echo removal model", prep_read:"Reading the sound", prep_music:"Removing background music", prep_echo:"Removing echo", prep_cut:"Choosing reference clips…",
+  prepLeft:", about {n} min left", prepSoon:", less than a minute left", prepSlow:"No usable NVIDIA card, so the processor does the work. This is slower.", prepReady:"The material tool is ready. Choose a file to try it", prepStopped:"Stopped",
+  prepFound:"Found {n} clips. Listen first, then pick one with a single speaker and no noise. 5 to 10 seconds works best.", prepLong:"The material is long, so only 30 minutes were processed. Enter a start time to process a later part.",
+  prepAfter:"Hear it cleaned", prepBefore:"Hear the original", prepUse:"Pick", prepChosen:"Picked", prepSec:"{n} s", prepQuiet:"Was already clean", prepSome:"Some background removed", prepLoud:"Had loud background, listen closely",
+  prepWho:"Character name in lower-case letters", prepSlot:"Save as", slotRef:"Reference {s}", slotMood:"Mood clip: {m}", prepKeep:"Save to the character", prepExists:"This character already has reference {s}. Replace it with this clip?",
+  prepSaved:"Saved to {f}.", prepUseUp:"It is now selected in the voice list above.", prepEngine:"To make it speak you also need the character engine: run 02 once, then open 03.", prepAll:"Download the whole voice track as WAV", prepClear:"Clear these results", prepAgain:"Processing new material clears these results. Continue?",
+  prepDemo:"The web demo only lets you hear the effect. Download the Windows app to process your own material.",
   webOnly:"The web demo has the simulated match only. Download the app to connect your own LoL match and export WAV.", download:"Download for Windows ↗", idle:"quiet"
 }};
 const MOOD_NAMES = {

@@ -1,0 +1,23 @@
+name: Material tool
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [studio/prep*.py, studio/setup_prep.py, tools/check_prep.py, .github/workflows/material.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Install and clean the sample (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -B -X utf8 tools/check_prep.py

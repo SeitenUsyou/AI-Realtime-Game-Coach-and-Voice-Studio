@@ -19,6 +19,8 @@ python -B -m unittest discover -s tests -v         # tests, no game or GPU neede
 node --check web/app.js
 ```
 
+If you change the material tool (`studio/prep*.py`), also run `python tools/check_prep.py`. It installs the optional runtime in a temporary folder, downloads about 2 GB and cleans a sample. The same check runs on Windows for each pull request that touches these files.
+
 The [developer page](docs/connect.en.md) explains how the parts fit together and how to add a cue.
 
 ## Rules that keep players safe
@@ -46,4 +48,5 @@ AI-assisted contributions are welcome. Please test them yourself and say what yo
 - 所有提示都在 [`studio/cues.py`](studio/cues.py)，中英文写在一起，改一句就能提交。
 - 开发时不用开游戏，用上面的模拟器命令就行。结构说明见[开发者说明](docs/connect.md)。
 - 请守住上面六条规则：只用玩家看得到的信息，不读内存、不截屏、不模拟操作，不推算敌方冷却，每句提示给两个选择，不提交录音、真实战绩、别人的名字和密钥。
+- 改了「处理素材」（`studio/prep*.py`）请另外运行 `python tools/check_prep.py`。它会下载约 2 GB，在临时文件夹里装好工具并处理一段示例。
 - 改了文字请同时改两种语言，改了提示请运行 `python tools/build_docs.py`。

@@ -35,7 +35,7 @@
 - **免费，也不用注册。** 没有账号、密钥、广告和统计。
 - **不装大模型也能用。** 提示和复盘来自写好的规则，说明书里[逐条列出](docs/manual.md#4-教练什么时候开口)。想用本机大模型，可以另接 Ollama。
 - **中英文都支持**，包括界面和播报。
-- **可以换成你自己的角色声音。** 另装本机语音引擎，用你有权使用的录音当参考音。
+- **可以换成你自己的角色声音。** 另装本机语音引擎，用你有权使用的录音当参考音。录音里有背景音乐或回声时，[处理素材](docs/manual.md#处理素材去掉背景音乐和回声)会帮你去掉，再切成参考音。
 
 ## 一分钟开始
 
@@ -117,11 +117,12 @@ curl http://127.0.0.1:2998/liveclientdata/allgamedata
 | 提示、复盘、练习目标 | Linux 和 Windows 上的自动测试 |
 | Windows 声音和打包程序 | 在 Windows 上自动构建并试启动 |
 | 角色语音引擎 | 可选，需要 NVIDIA 显卡，另外下载 |
+| 处理素材 | 在一台 RTX 4090 的 Windows 电脑和没有显卡的 Linux 上跑通。可选，另外下载 |
 
 接下来打算做：收集真实对局反馈，把提示说得更清楚，增加可练的习惯。目前不支持云顶之弈和其他游戏。想法和问题都可以写在 [Issues](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/issues)，中英文都行。
 
 ## 许可
 
-代码、标志和图片使用 [MIT](LICENSE) 许可。旧版本的插画见 [ARTWORK.md](ARTWORK.md)。
+代码、标志和图片使用 [MIT](LICENSE) 许可。旧版本的插画见 [ARTWORK.md](ARTWORK.md)。可选的语音引擎和「处理素材」的模型从作者那里下载，[各有自己的许可](docs/manual.md#8-用自己的角色声音)。
 
 本项目没有得到 Riot Games 的认可，也不代表 Riot Games 或任何参与制作、管理 Riot Games 作品的人的观点。Riot Games 及相关作品是 Riot Games, Inc. 的商标或注册商标。

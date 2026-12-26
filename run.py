@@ -10,18 +10,19 @@ import sys
 import threading
 import webbrowser
 
-from studio import cues, guide, i18n, links, live, lol, review, session, sim, voice, __version__
+from studio import cues, guide, i18n, links, live, lol, prep, review, session, sim, voice, __version__
 
 HOME = Path(__file__).resolve().parent
 WEB = HOME / "web"
 STATIC = {"index.html": "text/html; charset=utf-8", "app.js": "text/javascript", "words.js": "text/javascript",
-          "tick.js": "text/javascript", "app.css": "text/css", "mark.svg": "image/svg+xml"}
+          "tick.js": "text/javascript", "prep.js": "text/javascript", "app.css": "text/css", "mark.svg": "image/svg+xml"}
 BANNERS = ("banner.jpg", "banner.png", "banner.webp")
 
 
 class Studio:
-    def __init__(self, assets, bridge=False, feed=None, model=None, lol_url=lol.DEFAULT_URL):
+    def __init__(self, assets, bridge=False, feed=None, model=None, lol_url=lol.DEFAULT_URL, prep_python=None):
         self.assets, self.bridge, self.feed, self.model = assets, bridge, feed, model
+        self.prep = prep.Prep(assets, prep_python)
         self.coach, self.demo, self.match = live.Feed(), session.Demo(), session.Live(lol_url)
 
     def banner(self):
@@ -71,6 +72,8 @@ class Studio:
                         engine=links.online(9886) if voice.voices(self.assets) else False,
                         feed=bool(self.feed), model=self.model, windows=os.name == "nt", banner=bool(self.banner()),
                         habits={key: cues.habit(key, lang) for key in cues.HABITS})
+        if name.startswith("prep-"):
+            return self.prep.api(name[5:], data)
         keys = live.keymap(data.get("keys"))
         if name == "live":
             if data.get("mode") == "bridge" and self.bridge:
@@ -159,11 +162,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if (not self.allowed() or not self.path.startswith("/api/") or
-                self.headers.get("X-Studio") != self.server.token or self.headers.get_content_type() != "application/json"):
+                self.headers.get("X-Studio") != self.server.token or
+                self.headers.get_content_type() != ("application/octet-stream" if self.path == "/api/material" else "application/json")):
             return self.send_data(403, {"error": "请从本机打开工作台，重启后请刷新页面"})
         lang = "zh"
         try:
             size = int(self.headers["Content-Length"])
+            if self.path == "/api/material":
+                lang = cues.language(self.headers.get("X-Lang"))
+                return self.send_data(200, self.server.studio.prep.upload(self.rfile, size))
             if not 0 < size <= 900000:
                 raise ValueError("请求大小不正确")
             data = json.loads(self.rfile.read(size))
@@ -205,6 +212,7 @@ def main():
     p.add_argument("--feed", type=Path, help="Your own JSON snapshot, refreshed at least every 10 s")
     p.add_argument("--lol-url", default=lol.DEFAULT_URL, help="Loopback address of the Live Client Data API")
     p.add_argument("--model", help="Name of an installed local Ollama model")
+    p.add_argument("--prep-python", type=Path, help="Reuse this Python with PyTorch for the material tool")
     p.add_argument("--port", type=int, default=9897)
     p.add_argument("--no-browser", action="store_true")
     group = p.add_mutually_exclusive_group()
@@ -224,7 +232,7 @@ def main():
             except KeyboardInterrupt:
                 return
     try:
-        studio = Studio(args.assets, args.bridge, args.feed, args.model, args.lol_url)
+        studio = Studio(args.assets, args.bridge, args.feed, args.model, args.lol_url, args.prep_python)
     except ValueError as exc:
         raise SystemExit(str(exc))
     try:

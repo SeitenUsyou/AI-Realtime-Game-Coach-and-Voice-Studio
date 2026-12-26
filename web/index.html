@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session" content="SESSION_TOKEN">
-<title>AI娘 · AI Realtime Game Coach</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="app.css"><!--STATIC--><script defer src="words.js"></script><script defer src="app.js"></script></head>
+<title>AI娘 · AI Realtime Game Coach</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="app.css"><!--STATIC--><script defer src="words.js"></script><script defer src="app.js"></script><script defer src="prep.js"></script></head>
 <body>
 <header><div class="bar wrap"><img src="mark.svg" width="42" height="42" alt=""><div class="brand"><b data-t="brand"></b><small data-t="brandSub"></small></div>
 <nav><button data-tab="live" class="on" data-t="tabLive"></button><button data-tab="review" data-t="tabReview"></button><button data-tab="voice" data-t="tabVoice"></button></nav>
@@ -63,7 +63,23 @@
 <label><span data-t="strength"></span> <output id="strengthLabel"></output><input id="strength" type="range" min="20" max="100" value="72"></label>
 <label id="seedLine"><span data-t="seed"></span><input id="seed" type="number" min="0" max="2147483647" data-hint="seedHint"></label>
 <div class="tools"><button id="sync" data-t="sync" hidden></button></div>
-<p id="soundNote" class="muted"></p></article></div>
+<p id="soundNote" class="muted"></p><button id="toPrep" class="link" data-t="toPrep"></button></article></div>
+<article class="wide" id="prep"><div class="head"><h2 data-t="prepTitle"></h2><span id="prepTag" class="tag"></span></div>
+<p data-t="prepSub"></p><p class="muted" data-t="prepRights"></p>
+<div id="prepDemo" hidden><p class="muted" data-t="prepDemo"></p><div class="tools"><button id="prepHearBefore" data-t="prepBefore"></button><button id="prepHearAfter" class="primary" data-t="prepAfter"></button></div></div>
+<div id="prepSetup" hidden><p class="banner" data-t="prepNeed"></p><div class="tools"><button id="prepInstall" class="primary" data-t="prepInstall"></button></div>
+<details><summary data-t="prepWhat"></summary><ul id="prepParts"></ul></details></div>
+<div id="prepForm" hidden><input id="prepFile" type="file" accept="audio/*,video/*,.mkv,.flac,.m4a,.ogg,.ts" hidden>
+<div class="tools"><button id="prepPick" data-t="prepPick"></button><span id="prepName" class="muted"></span></div>
+<div class="fields four"><label><span data-t="prepFrom"></span><input id="prepFrom" data-hint="prepTime" maxlength="9"></label><label><span data-t="prepTo"></span><input id="prepTo" data-hint="prepTime" maxlength="9"></label>
+<label class="check"><input id="prepMusic" type="checkbox" checked><span data-t="prepMusic"></span></label><label class="check"><input id="prepEcho" type="checkbox" checked><span data-t="prepEcho"></span></label></div>
+<div class="tools"><button id="prepGo" class="primary" data-t="prepGo" disabled></button></div></div>
+<div id="prepWork" hidden><progress id="prepBar" max="100"></progress><div class="tools"><span id="prepText" role="status"></span><button id="prepStop" data-t="stop"></button></div></div>
+<p id="prepError" class="banner bad" role="alert" hidden></p>
+<div id="prepResult" hidden><p id="prepFound"></p><div id="prepClips"></div>
+<div id="prepSave" hidden><div class="fields"><label><span data-t="prepWho"></span><input id="prepWho" maxlength="32" value="actor" autocapitalize="off" spellcheck="false"></label><label><span data-t="prepSlot"></span><select id="prepSlot"></select></label></div>
+<div class="tools"><button id="prepKeep" class="primary" data-t="prepKeep"></button><span id="prepSaved" class="muted" role="status"></span></div></div>
+<div class="tools"><button id="prepAll" class="link" data-t="prepAll"></button><button id="prepClear" class="link" data-t="prepClear"></button></div></div></article>
 </section>
 <footer><span data-t="footLocal"></span><span id="version"></span><a href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio" rel="noreferrer" target="_blank" data-t="footCode"></a><p data-t="footRiot"></p></footer>
 <dialog id="start">
