@@ -1,11 +1,12 @@
 """Links, anchors and pictures in the documentation must exist, and private details must not."""
+import json
 import re
 import subprocess
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *(ROOT / ".github").rglob("*.md")]
+PAGES = [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *(ROOT / "demo").rglob("*.md"), *(ROOT / ".github").rglob("*.md")]
 
 
 def anchors(page):
@@ -33,6 +34,12 @@ class DocsTest(unittest.TestCase):
             count = lambda name: [len(m) for m in re.findall(r"^(#{2,4}) ", (ROOT / name).read_text("utf8"), re.M)]
             self.assertEqual(count(zh), count(en), zh)
 
+    def test_sample_voices_are_complete(self):
+        folder = ROOT / "demo" / "voice"
+        lines = json.loads((folder / "lines.json").read_text("utf8"))
+        clips = {f"{voice}-{clip}.mp3" for voice in ("neko", "sweet", "calm") for clip in lines.values()}
+        self.assertEqual({p.name for p in folder.glob("*.mp3")}, clips)
+
     def test_nothing_private_is_published(self):
         try:
             names = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
@@ -42,7 +49,7 @@ class DocsTest(unittest.TestCase):
                             r"|[\w.+-]+@(?!users\.noreply|example)[\w-]+\.(?:com|net|org|jp|cn)\b")
         for name in filter(None, names):
             path = ROOT / name
-            if path.suffix in {".jpg", ".png", ".gif", ".pem"} or not path.is_file() or path == Path(__file__).resolve():
+            if path.suffix in {".jpg", ".png", ".gif", ".pem", ".mp3"} or not path.is_file() or path == Path(__file__).resolve():
                 continue
             self.assertIsNone(secret.search(path.read_text("utf8", "replace")), name)
 

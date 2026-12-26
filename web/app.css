@@ -101,6 +101,7 @@ footer a{padding:0;border:0;background:none;color:var(--mint)}footer p{flex-basi
 dialog{width:min(92%,600px);color:var(--ink);background:var(--panel);border:1px solid #3a5165;border-radius:18px;padding:24px 26px}
 dialog::backdrop{background:#040b14cf}dialog ol{padding-left:22px;color:#d3e0ea}dialog li{margin:9px 0}dialog h3{margin:18px 0 4px}dialog h3+p{color:var(--low)}
 #fullGuide{display:inline-block;margin-top:14px;color:var(--mint)}
+#coaches{margin-top:14px}#coaches p{margin:0 0 8px}#coaches .tools{margin:0}#coaches button[aria-pressed=true]{border-color:#7ce9cb;color:#7ce9cb}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:#edfaf6;color:#102523;padding:11px 18px;border-radius:12px;width:max-content;max-width:92vw;box-shadow:0 8px 40px #0008;z-index:5;font-weight:600}
 #toast button{background:#102523;color:#fff;border:0;padding:6px 14px}
 /* Personal artwork from theme/banner.jpg. Never shipped with the project. */

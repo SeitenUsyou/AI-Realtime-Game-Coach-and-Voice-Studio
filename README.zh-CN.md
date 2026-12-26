@@ -19,6 +19,7 @@
 <a href="docs/start.md">图文教程</a> ·
 <a href="docs/manual.md">完整说明书</a>
 </p>
+<p align="center">记得打开声音：网页版可以试听三个示例教练声音。</p>
 
 ![教练跟着一局模拟对局给提示](docs/demo.gif)
 

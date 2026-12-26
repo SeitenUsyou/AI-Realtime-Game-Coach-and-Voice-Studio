@@ -77,7 +77,8 @@ class Studio:
                 return live.bridge_view(keys)
             return self.situation(data, lang, keys)
         if name == "sample":
-            return json.loads((HOME/"examples"/"match.json").read_text("utf8"))
+            match = json.loads((HOME/"examples"/"match.json").read_text("utf8"))
+            return dict(match, champ="Astra") if lang == "en" else match
         if name == "import":
             return review.import_summary(data.get("raw"))
         if name == "review":
