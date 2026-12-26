@@ -1,0 +1,25 @@
+name: Material tool
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [studio/prep*.py, studio/setup_prep.py, tools/check_*.py, tools/build_exe.py, .github/workflows/material.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Install and clean the sample (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install "pyinstaller>=6.10,<7"
+      - run: python tools/build_exe.py
+      - run: python -B -X utf8 tools/check_prep.py --program dist/AI-Game-Coach.exe

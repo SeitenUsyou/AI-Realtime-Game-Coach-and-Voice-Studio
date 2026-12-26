@@ -2,7 +2,7 @@
 import subprocess
 import sys
 
-DATA = (("studio/index_server.py", "studio"), ("studio/riotgames.pem", "studio"), ("web", "web"), ("docs", "docs"),
+DATA = (("studio/index_server.py", "studio"), ("studio/prep_worker.py", "studio"), ("studio/prep_net.py", "studio"), ("studio/riotgames.pem", "studio"), ("web", "web"), ("docs", "docs"),
         ("examples/match.json", "examples"))
 
 if __name__ == "__main__":

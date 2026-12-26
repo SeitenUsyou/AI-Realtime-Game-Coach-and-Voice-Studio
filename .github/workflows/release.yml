@@ -30,6 +30,7 @@ jobs:
           "tag=v$version" >> $env:GITHUB_OUTPUT
       - run: python -B -X utf8 -m unittest discover -s tests -v
       - run: node --check web/app.js
+      - run: node --check web/prep.js
       - name: Build and verify the Windows executable
         shell: pwsh
         run: |

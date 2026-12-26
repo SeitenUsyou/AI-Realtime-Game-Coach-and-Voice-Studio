@@ -219,6 +219,39 @@ Clip names: `calm`, `gentle`, `sweet`, `playful`, `happy`, `excited`, `proud`, `
 
 If a mood is missing, a similar mood of the same character is used, then the reference as recorded. The take shows which one was used. Clips of other characters are never borrowed.
 
+### Preparing material: removing music and echo
+
+At the bottom of the Voice studio. Give it a recording or a video. It removes background music and echo, cuts reference clips of 3 to 10 seconds and saves the one you choose as a character. The [beginner guide](start.en.md) has the steps.
+
+What it does, in order:
+
+1. **Reads the sound.** Audio and common video formats, up to 4 GB per file and 30 minutes at a time. The copy in the working folder is deleted once it has been read. Your original file is not touched.
+2. **Removes background music.** Only voices stay. A song with lyrics counts as a voice and stays too.
+3. **Removes echo.** The sound of the room is taken away, so the voice seems close to the microphone.
+4. **Cuts clips.** It cuts at pauses, shortens long pauses to 0.6 seconds and brings every clip to the same loudness. It lists up to 12, with fluent speech and quiet backgrounds first.
+
+| Control | Purpose |
+| --- | --- |
+| Start at, End at | Only this part is processed. Write `1:05`, `65` or `1:02:30`. Empty means everything |
+| Remove background music, Remove echo | Each can be switched off. With both off, it only cuts, and no graphics card is needed |
+| Hear it cleaned, Hear the original | The same clip before and after |
+| Background note | "Was already clean", "Some background removed" or "Had loud background". The last kind is more likely to have leftovers, so listen closely |
+| Save as | Reference A, B or C, or a mood clip. It asks before it replaces a reference. Mood clips are numbered automatically |
+| Download the whole voice track as WAV | For cutting it yourself |
+| Clear these results | Deletes the working folder. Clips saved to a character stay |
+
+**What you need**: Windows x64 and about 12 GB of space. An NVIDIA card makes it much faster: an RTX 4090 needed 35 seconds for six and a half minutes of material and about 2.4 GB of graphics memory. It works without one, only slower. On a processor with 4 cores, one minute of material takes 6 to 15 minutes.
+
+**What is downloaded**: nothing until you click "Download and install". Everything goes to `runtime/prep`. Delete that folder to uninstall.
+
+| Part | Source | License |
+| --- | --- | --- |
+| Python, [PyTorch](https://pytorch.org), [PyAV](https://github.com/PyAV-Org/PyAV), NumPy | Official releases | Their own open-source licenses |
+| Music removal model, 913 MB | [Mel-Band RoFormer by Kimberley Jensen](https://huggingface.co/KimberleyJSN/melbandroformer) | MIT |
+| Echo removal model, 913 MB | [dereverb Mel-Band RoFormer by anvuew](https://huggingface.co/anvuew/dereverb_mel_band_roformer) | GPL-3.0 |
+
+The models come from their authors' Hugging Face pages, or from hf-mirror.com if those cannot be reached. A checksum is verified after each download. If the character engine is installed, its PyTorch is reused. When you run from source, `--prep-python` points to a Python that already has PyTorch.
+
 ## 9. Local AI
 
 Optional. Install [Ollama](https://ollama.com), download a model, then start with launcher 04 or `python run.py --model NAME`.
@@ -260,6 +293,7 @@ Optional. Install [Ollama](https://ollama.com), download a model, then start wit
 | `--simulate 2998` | Serve a fake League API for development |
 | `--lol-url http://127.0.0.1:2998` | Read the match from this local address |
 | `--install-voice`, `--start-voice` | Install or start IndexTTS |
+| `--prep-python PATH` | Let "Prepare a voice" reuse this Python with PyTorch |
 
 ## 12. Where data goes
 
@@ -271,8 +305,9 @@ Optional. Install [Ollama](https://ollama.com), download a model, then start wit
 | Up to 50 summaries, goal, settings | Your browser | Only if you export them |
 | Recordings | The open page | Only if you download them |
 | Reference voices | Your own folder | No |
+| Audio and video given to "Prepare a voice" | The copy is deleted once read. The clips stay in `runtime/material` until the next file | No |
 
-The workbench accepts connections from this computer only. There are no accounts, no analytics and no update checks. It goes online only when you install the voice engine or download a model.
+The workbench accepts connections from this computer only. There are no accounts, no analytics and no update checks. It goes online only when you install the voice engine or the material tool, or download a model.
 
 ## 13. Riot's rules and account safety
 
@@ -292,6 +327,7 @@ No third-party tool can promise that it will never lead to a penalty, so please 
 - It does not know individual champions. Cues are the same for all of them.
 - Skill-point reminders are off for Aphelios, Elise, Jayce, Nidalee, Karma, Udyr and Hwei, whose ranks work differently.
 - It reads once a second, so very short moments can be missed.
+- "Prepare a voice" cannot separate two people who talk at once, and it keeps songs with lyrics.
 - The program is not code-signed, so Windows may show a warning.
 
 ## 15. Questions and answers
@@ -307,6 +343,8 @@ No third-party tool can promise that it will never lead to a penalty, so please 
 **Does it cost frames?** Reading the match is light, once a second. The character voice engine uses the GPU, so choose a Windows voice if you want every frame.
 
 **Does it work in ARAM?** Yes. Cues about shopping and pushing are worded for the Howling Abyss, and the limit for deaths is wider.
+
+**Can I play while "Prepare a voice" works?** Better not. It uses the whole graphics card, so the game may drop frames.
 
 **How do I remove it?** Delete the folder. Press "Clear" first to remove the match history in your browser.
 

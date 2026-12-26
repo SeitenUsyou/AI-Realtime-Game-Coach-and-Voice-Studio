@@ -38,6 +38,7 @@ class DocsTest(unittest.TestCase):
         folder = ROOT / "demo" / "voice"
         lines = json.loads((folder / "lines.json").read_text("utf8"))
         clips = {f"{voice}-{clip}.mp3" for voice in ("neko", "sweet", "calm") for clip in lines.values()}
+        clips |= {f"material-{lang}-{side}.mp3" for lang in ("zh", "en") for side in ("before", "after")}
         self.assertEqual({p.name for p in folder.glob("*.mp3")}, clips)
 
     def test_nothing_private_is_published(self):

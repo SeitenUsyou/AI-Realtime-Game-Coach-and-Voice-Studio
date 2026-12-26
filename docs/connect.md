@@ -7,7 +7,7 @@
 ```sh
 python run.py                                      # 打开工作台
 python -B -m unittest discover -s tests -v         # 全部测试，不需要游戏或显卡
-node --check web/app.js && node --check web/words.js
+node --check web/app.js && node --check web/words.js && node --check web/prep.js
 ```
 
 ## 不开游戏也能开发
@@ -40,6 +40,8 @@ python run.py --lol-url http://127.0.0.1:2998      # 终端 2：工作台，选�
 | `studio/review.py` | 复盘、挑选目标、对比进步 |
 | `studio/live.py` | 自定义 JSON 数据和本地模型 |
 | `studio/voice.py`、`moods.py`、`speech_text.py` | 声音、语气和中文读音 |
+| `studio/prep.py`、`setup_prep.py` | 「处理素材」：安装、一次处理一个文件、保存成角色 |
+| `studio/prep_worker.py`、`prep_net.py` | 在另一个 Python 里运行：读文件、去音乐、去回声、切段 |
 | `web/words.js` | 中英文界面文字 |
 
 **新增一条提示**分三步：在 `CUES` 写句子，在 `tracker.py` 写条件，在 `tools/build_docs.py` 写说明并运行它。测试会检查每条提示都给了选择，并且中英文齐全。

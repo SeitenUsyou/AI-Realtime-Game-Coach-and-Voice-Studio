@@ -56,6 +56,19 @@ You can also fill in the form by hand. Kill participation is your kills plus ass
 3. Double-click **03** and wait until it says IndexTTS is ready. Then open **01** and choose "actor · reference A".
 4. From then on, open 03 first and then 01.
 
+**Is there music or echo in your recording?** Open the Voice studio and scroll down to **Prepare a voice**. It cleans audio or video, cuts it into clips and saves one as a character. Use only your own voice, or a voice whose owner agreed.
+
+1. The first time, click **Download and install**. It downloads about 1.9 GB if the character engine is installed, otherwise about 2.3 GB, or about 4.5 GB with an NVIDIA card. If you stop it, the next try continues.
+2. Click **Choose audio or video**, or drop a file on the card. MP4, MKV, MP3 and WAV all work. For a long video, enter the times between which the person speaks, for example 1:05 and 2:30.
+3. Click **Start**. The page says how much time is left. The graphics card is busy during this, so do not play at the same time.
+4. Listen to the clips, cleaned and original. **Choose one with a single speaker, clear words, no noise and the tone you want.** 5 to 10 seconds works best.
+5. Click **Pick**, type a name such as luna, keep "Reference A" and click **Save to the character**. The file goes to the right folder with the right name.
+6. For more moods, pick another clip and save it as a mood clip under the same name.
+
+![Picture 4. Choose a file, compare before and after, and save one clip as a character.](prep.en.jpg)
+
+Songs with lyrics count as voices and stay, and two people talking at once cannot be separated. If a clip sounds dull or parts of words are missing, use a quieter part, or untick "Remove echo". If your recording is clean already, untick both boxes and the tool only cuts it.
+
 Read the [model license](https://huggingface.co/IndexTeam/IndexTTS-2.5/blob/main/LICENSE) before you install it.
 
 **Local AI** is optional too. Install [Ollama for Windows](https://ollama.com/download/windows), then use **04** instead of 01. It offers to download a small model of about 1.9 GB.
@@ -67,6 +80,10 @@ Read the [model license](https://huggingface.co/IndexTeam/IndexTTS-2.5/blob/main
 **The page does not open**: go to [the workbench](http://127.0.0.1:9897/) yourself. If an old black window is still open, close it and try again.
 
 **02 stops half way**: check free space and the internet connection, then run 02 again. Finished downloads are reused. If a path is too long, extract the kit to a shorter folder such as D:\Coach.
+
+**"Prepare a voice" does not finish installing**: check the internet connection, make sure about 12 GB are free and click "Download and install" again. To start over, close 01 and delete the folder prep inside runtime.
+
+**"Prepare a voice" is very slow**: if the page says that the processor does the work, no usable NVIDIA card was found. It will finish, but choose a short part. If you do have such a card, update its driver, delete the folder prep inside runtime and install again.
 
 **03 reports out of memory**: close large games and other models, then try a short line.
 

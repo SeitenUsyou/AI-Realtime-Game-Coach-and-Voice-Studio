@@ -41,8 +41,8 @@ class SetupTests(unittest.TestCase):
                 self.assertIn("接上我正在打的 LOL 对局", html)
                 english = bag.read(kit.BASE + "00-English-guide.html").decode("utf8")
                 self.assertIn("Connect your own match", english)
-                self.assertEqual(english.count('src="data:image/jpeg;base64,'), 3)
-                self.assertEqual(html.count('src="data:image/jpeg;base64,'), 3)
+                self.assertEqual(english.count('src="data:image/jpeg;base64,'), 4)
+                self.assertEqual(html.count('src="data:image/jpeg;base64,'), 4)
                 self.assertNotIn('href="/guide.css"', html)
                 for name, action in kit.TASKS.items():
                     buf = bag.read(kit.BASE + name)
