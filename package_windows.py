@@ -1,5 +1,6 @@
 """Build a portable starter kit from the tested executable in dist/."""
 from hashlib import sha256
+from studio import guide
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -46,8 +47,8 @@ def build():
             archive.writestr(BASE + name, cmd.replace("\n", "\r\n").encode("ascii"))
         for folder in ("voices/actor/", "emo_clips/actor/"):
             archive.writestr(BASE + folder, "")
-        guide = Path("docs/start.md").read_text("utf-8").replace("**", "").replace("## ", "").replace("# ", "")
-        archive.writestr(BASE + "新手指南.txt", guide.replace("\n", "\r\n").encode("utf-8-sig"))
+        archive.writestr(BASE + "00-第一次用请看这里.html", guide.render(offline=True).encode("utf8"))
+        archive.writestr(BASE + "新手指南.txt", guide.plain().replace("\n", "\r\n").encode("utf-8-sig"))
     with ZipFile(ZIP) as archive:
         if archive.testzip() or archive.read(BASE + EXE.name) != EXE.read_bytes():
             raise ValueError("Archive verification failed")

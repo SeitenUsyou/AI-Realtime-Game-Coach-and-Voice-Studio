@@ -34,7 +34,7 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install "pyinstaller>=6.10,<7"
-          python -m PyInstaller --onefile --name AI-Game-Coach --add-data "studio/index_server.py;studio" --add-data "web;web" --add-data "examples/match.json;examples" run.py
+          python -m PyInstaller --onefile --name AI-Game-Coach --add-data "studio/index_server.py;studio" --add-data "web;web" --add-data "docs;docs" --add-data "examples/match.json;examples" run.py
           $app = Start-Process -FilePath .\dist\AI-Game-Coach.exe -ArgumentList '--no-browser','--port','9897' -PassThru -WindowStyle Hidden
           try {
             $page = $null
@@ -73,8 +73,12 @@ jobs:
           cd dist
           sha256sum -c SHA256SUMS.txt
           gh release create "$TAG" AI-Game-Coach-Windows.zip AI-Game-Coach.exe SHA256SUMS.txt LICENSE \
-            --target "$GITHUB_SHA" --title "AI娘 · AI 游戏内实时教练和角色配音工作台 $TAG" \
-            --notes "新手推荐下载 AI-Game-Coach-Windows.zip，右键全部解压，双击 01 打开工作台。内含中文教程、角色语音安装助手和本地 AI 启动器。只用基本功能也可单独下载 EXE。文件未签名，请核对 SHA256SUMS.txt。
+            --target "$GITHUB_SHA" --title "AI娘 · AI 游戏内实时教练和角色配音工作台｜英雄联盟（LOL） $TAG" \
+            --notes "**打 LOL 时，让 AI娘 手把手实时教你。** 接入实时局面，选好声音，打开播报。人数落后时提醒你留退路，残血时提醒你小心下一轮伤害。
+
+          目前主要面向《英雄联盟》（LOL）。公开版先用模拟对局教学。
+
+          新手推荐下载 AI-Game-Coach-Windows.zip，右键全部解压。双击 00 看图文教程，双击 01 打开工作台。内含中文教程、角色语音安装助手和本地 AI 启动器。只用基本功能也可单独下载 EXE。文件未签名，请核对 SHA256SUMS.txt。
 
           首次启动使用虚构对局。中文 WAV 需要 Windows 中文声音。真实游戏数据、IndexTTS 模型、授权录音与 Ollama 均需另行准备。
 

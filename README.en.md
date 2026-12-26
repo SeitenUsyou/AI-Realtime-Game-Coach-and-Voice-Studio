@@ -4,6 +4,10 @@
 
 [中文](README.md) · [Download source](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/archive/refs/heads/main.zip) · [MIT code](LICENSE) · [Artwork credits and separate terms](ARTWORK.md)
 
+## Learn League of Legends as you play, with live voice coaching from AI娘
+
+With an authorized feed and voice enabled, hear a short cue when a fight turns into a 2v3, check the reason on screen, then practice one adjustment next match. **Currently focused on League of Legends (LoL).** The default session is a simulation. A live session requires a separate authorized feed.
+
 Turn a live coaching cue or post-match note into a line of character dialogue. Try two deliveries, replay both takes and save the one you like as a WAV. The workbench runs on localhost. Its interface and coaching text are primarily in Chinese.
 
 ## Run

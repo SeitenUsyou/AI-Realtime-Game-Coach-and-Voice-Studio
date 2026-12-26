@@ -2,19 +2,27 @@
 
 # AI娘 · AI 游戏内实时教练和角色配音工作台
 
-**一条局内提醒，录两种说法，留下最适合你的那一版。**
+## 打 LOL 时，让 AI娘 手把手实时教你
 
-[**下载 Windows 新手包**](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach-Windows.zip)　·　[从零安装指南](docs/start.md)　·　[发布与校验](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest)　·　[English](README.en.md)　·　[反馈问题](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/issues)
+**目前主要面向《英雄联盟》（LOL）。接入实时局面并开启播报后，你一边打，AI娘 一边用你选的声音提醒你。** 打团来不及读字时，先听一句最要紧的。想弄明白为什么，再看屏幕上的解释。
 
-> 「附近是 2 打 3，留意退路。」
->
-> 提醒出现时，点一下就能送到配音台。把语速放慢一点再录一次，比较哪个版本更容易听清。打完一局，还能把下次要练的动作做成一句口播。
+[**下载 Windows 新手包**](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach-Windows.zip)　·　[一步一步看图操作](docs/start.md)　·　[发布与校验](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest)　·　[English](README.en.md)　·　[反馈问题](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/issues)
 
-在同一页面里看局面、听提醒、写复盘、做配音。**基础功能在自己电脑上运行，无需注册、密钥或模型下载。** 首次打开是虚构对局，内置规则负责提示与复盘。真实对局需有获准使用的数据源。生成式 AI 和自定义角色音色可按需安装。
+| 这一刻你在想 | 耳机里会听到什么 | 看完提示就能试的动作 |
+| --- | --- | --- |
+| 这波该不该接？ | 「附近是 2 打 3，留意退路。」 | 看看队友离你多远，先拉开，等支援到位 |
+| 残血了还要不要追？ | 「剩余生命 23%，小心下一轮伤害。」 | 先找安全位置，把位移留给撤退 |
+| 团战站哪儿？ | 「留意前排的位置，跟队友保持能互相支援的距离。」 | 看一眼前排和自己的距离，再往前走 |
+
+**现在就能听。** 打开 01，点「开启播报」，在模拟对局里听 AI娘 随局面变化给提示。打完再把战绩填进去，让教练挑一件下局值得练的事。喜欢哪种声音，去配音台录两版再选。
+
+**接入实战前请注意**　公开版默认播放模拟对局，不会自动读取 LOL。真实对局需要另接游戏允许的数据源或已有的副屏教练 v3。基础播报用 Windows 声音，封面角色没有附带音源。
+
+**基础功能在自己电脑上运行，无需注册、密钥或模型下载。** 看[带截图的新手教程](docs/start.md)，从解压到听见第一句提醒，一步一步跟着做。
 
 ## 从这里开始
 
-Windows x64 用户下载上方 ZIP，右键「全部解压」，双击 **01-打开工作台.cmd**。保留打开的窗口，浏览器会进入[本机工作台](http://127.0.0.1:9897/)。右上角「新手指南」可以检查声音和角色服务。只试基础功能也可单独下载 [EXE](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach.exe)。程序未签名，发布页提供 SHA-256。
+Windows x64 用户下载上方 ZIP，右键「全部解压」，打开解压后的文件夹。双击 **00-第一次用请看这里.html** 看离线图文教程，或者双击 **01-打开工作台.cmd**。保留打开的窗口，浏览器会进入[本机工作台](http://127.0.0.1:9897/)。右上角「新手指南」可以检查声音和角色服务。只试基础功能也可单独下载 [EXE](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach.exe)。程序未签名，发布页提供 SHA-256。
 
 | 想做什么 | 怎么开始 | 额外准备 |
 | --- | --- | --- |
@@ -23,7 +31,7 @@ Windows x64 用户下载上方 ZIP，右键「全部解压」，双击 **01-打�
 | 给自己刚打完的一局写复盘 | 赛后复盘 → 填数字或导入报告 → 生成复盘 | 无需接游戏或大模型 |
 | 用自己的声音做角色 | 02 安装一次，再开 03 和 01 | NVIDIA 显卡、联网下载模型、授权 WAV，见[第 3 节](docs/start.md) |
 | 让本地 AI 回答问题 | 安装 Ollama 后用 04 启动 | 单独下载本地模型，见[第 4 节](docs/start.md) |
-| 接入真实局面 | [实时数据接口](docs/connect.md)或已有副屏教练 v3 | 本项目不提供私有客户端，不自动读取游戏 |
+| 接入实战数据 | [实时数据接口](docs/connect.md)或已有副屏教练 v3 | 本项目不提供私有客户端，不自动读取游戏 |
 
 ## 01　实时教练 · 忙的时候，先听最重要的一句
 

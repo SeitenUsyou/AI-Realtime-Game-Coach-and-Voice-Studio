@@ -115,6 +115,7 @@ function autoLabel() {
   $("auto").setAttribute("aria-pressed",String(autoplay));
 }
 function restart() {
+  $("pitchNote").textContent=$("mode").value==="bridge"?"实战声音由已连接的副屏控制。":$("mode").value==="feed"?"使用本机数据。点「开启播报」听教练的提醒。":"点「开启播报」听模拟对局。实战需要另接游戏数据。";
   revision++;step=0;paused=false;logs.length=0;autoplay=false;stop();autoLabel();
   const demo=$("mode").value==="demo", bridge=$("mode").value==="bridge";
   $("pause").hidden=$("advance").hidden=!demo; $("pause").textContent="暂停演示";

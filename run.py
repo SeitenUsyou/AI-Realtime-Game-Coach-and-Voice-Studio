@@ -10,7 +10,7 @@ import sys
 import threading
 import webbrowser
 
-from studio import links, live, review, voice, __version__
+from studio import guide, links, live, review, voice, __version__
 
 HOME = Path(__file__).resolve().parent
 WEB = HOME / "web"
@@ -121,6 +121,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return self.send_data(403, {})
         name = "index.html" if self.path == "/" else self.path[1:]
+        if name == "guide.html":
+            return self.send_data(200, guide.render().encode(), "text/html; charset=utf-8")
+        if name == "guide.css":
+            return self.send_data(200, (WEB / name).read_bytes(), "text/css")
+        if name in guide.IMAGES:
+            return self.send_data(200, (HOME / "docs" / name).read_bytes(), "image/jpeg")
         if name not in STATIC:
             return self.send_data(404, {})
         raw = (WEB / name).read_bytes()

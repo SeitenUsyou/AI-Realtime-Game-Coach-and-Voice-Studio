@@ -42,3 +42,5 @@ footer{flex-wrap:wrap;font-size:12px}
 }
 @media(max-width:600px){.brand{min-width:200px}.bar{gap:4px}.bar img{display:none}.bar button{padding:6px 5px;font-size:13px}.status{font-size:11px}footer{gap:6px}}
 @media(max-width:600px){.brand{font-size:13px;min-width:170px;line-height:1.45}.brand small{letter-spacing:.4px}.bar #guide{flex-shrink:0}}
+.brand small{font:600 13px/1.4 "Microsoft YaHei UI",sans-serif;color:#76eac6;letter-spacing:.2px;margin-top:4px}@media(max-width:600px){.brand small{font-size:11px}.brand{min-width:190px}}
+.pitch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 16px}.pitch h2{font-size:clamp(21px,2.2vw,30px);line-height:1.32}.pitch em{color:var(--hot);font-style:normal}.pitch p{color:#b1c6d9;font-size:14px}.pitch p:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;background:var(--mint);vertical-align:middle}

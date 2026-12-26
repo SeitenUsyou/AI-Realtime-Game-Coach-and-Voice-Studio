@@ -21,7 +21,7 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           python -m pip install "pyinstaller>=6.10,<7"
-          python -m PyInstaller --onefile --name AI-Game-Coach --add-data "studio/index_server.py;studio" --add-data "web;web" --add-data "examples/match.json;examples" run.py
+          python -m PyInstaller --onefile --name AI-Game-Coach --add-data "studio/index_server.py;studio" --add-data "web;web" --add-data "docs;docs" --add-data "examples/match.json;examples" run.py
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Highlighted League of Legends as the current focus. Added an illustrated offline guide for first-time users.
+
 ## 0.1.2
 
 - Put AI娘 in the project, app, console, guide and release titles. Updated the Windows console encoding.
