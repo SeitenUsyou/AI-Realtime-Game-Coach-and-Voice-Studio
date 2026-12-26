@@ -23,7 +23,10 @@ def parameters(root, data):
     text = data.get("text")
     if not isinstance(text, str) or not 0 < len(text.strip()) <= 2400:
         raise ValueError("Invalid line")
-    args = dict(text=text, lang="ZH", spk_audio_prompt=reference(root, data["spk_audio_prompt"], "voices"))
+    lang = data.get("lang", "ZH")
+    if lang not in ("ZH", "EN"):
+        raise ValueError("Invalid language")
+    args = dict(text=text, lang=lang, spk_audio_prompt=reference(root, data["spk_audio_prompt"], "voices"))
     if data.get("emo_audio_prompt") and data["emo_audio_prompt"] != data["spk_audio_prompt"]:
         args["emo_audio_prompt"] = reference(root, data["emo_audio_prompt"], "emo_clips")
     for key, low, high in (("emo_alpha", 0, 1), ("duration_factor", .5, 2)):
@@ -80,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.model.infer(output_path=str(path), **params)
                 wav = path.read_bytes()
         except Exception as exc:
-            print("合成失败，请检查参考音格式、显存和模型。", type(exc).__name__, flush=True)
+            print("合成失败，请检查参考音格式、显存和模型。 / Rendering failed. Check the reference file and GPU memory.", type(exc).__name__, flush=True)
             return self.reply(500)
         self.reply(200, wav, "audio/wav")
 
@@ -96,13 +99,13 @@ def main():
         print("正在初始化 PyTorch…", flush=True)
         import torch
         if not torch.cuda.is_available():
-            raise SystemExit("未找到可用的 NVIDIA 显卡。请检查驱动，或使用工作台的 Windows 语音。")
-        print("正在加载 IndexTTS 2.5，请等待…", flush=True)
+            raise SystemExit("未找到可用的 NVIDIA 显卡。请检查驱动，或使用工作台的 Windows 语音。 / No usable NVIDIA GPU. Windows voices still work.")
+        print("正在加载 IndexTTS 2.5，请等待… / Loading, please wait", flush=True)
         from indextts.infer_v2_5 import IndexTTS2
         http.model = IndexTTS2(cfg_path="checkpoints/config.yaml", model_dir="checkpoints",
                               use_bf16=torch.cuda.is_bf16_supported(), use_cuda_kernel=False,
                               use_deepspeed=False)
-        print(f"IndexTTS 2.5 已就绪 · 127.0.0.1:{http.server_port} · 请保留此窗口", flush=True)
+        print(f"IndexTTS 2.5 已就绪 / ready · 127.0.0.1:{http.server_port} · 请保留此窗口 / keep this window open", flush=True)
         http.serve_forever()
 
 

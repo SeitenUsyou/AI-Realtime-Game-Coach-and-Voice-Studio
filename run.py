@@ -1,4 +1,4 @@
-"""AI娘 · AI 游戏内实时教练和角色配音工作台. Python 3.10+, standard library."""
+"""AI Realtime Game Coach and Voice Studio (AI娘). Python 3.10+, standard library only."""
 import argparse
 import json
 import mimetypes
@@ -10,53 +10,72 @@ import sys
 import threading
 import webbrowser
 
-from studio import guide, links, live, review, voice, __version__
+from studio import cues, guide, i18n, links, live, lol, review, session, sim, voice, __version__
 
 HOME = Path(__file__).resolve().parent
 WEB = HOME / "web"
-STATIC = frozenset({"index.html", "coach.jpg", "app.js", "app.css", "mark.svg"})
-DEMO = [
-    (79, 2, 2, False, True), (72, 2, 3, True, False), (54, 1, 3, True, False),
-    (23, 2, 3, True, False), (0, 1, 1, False, False), (100, 1, 0, False, False)
-]
+STATIC = {"index.html": "text/html; charset=utf-8", "app.js": "text/javascript", "words.js": "text/javascript",
+          "tick.js": "text/javascript", "app.css": "text/css", "mark.svg": "image/svg+xml"}
+BANNERS = ("banner.jpg", "banner.png", "banner.webp")
 
 
 class Studio:
-    def __init__(self, assets, bridge=False, feed=None, model=None):
+    def __init__(self, assets, bridge=False, feed=None, model=None, lol_url=lol.DEFAULT_URL):
         self.assets, self.bridge, self.feed, self.model = assets, bridge, feed, model
-        self.coach = live.Feed()
+        self.coach, self.demo, self.match = live.Feed(), session.Demo(), session.Live(lol_url)
+
+    def banner(self):
+        """Personal artwork stays on this computer: put theme/banner.jpg next to the voices folder."""
+        return next((p for p in (Path(self.assets) / "theme" / n for n in BANNERS) if p.is_file()), None)
+
+    def situation(self, data, lang, keys):
+        mode, model = data.get("mode"), self.model
+        habit = data.get("habit") if data.get("habit") in cues.HABITS else None
+        if data.get("ai") and not model:
+            raise ValueError("请通过 --model 启用 Ollama 模型")
+        if mode in ("demo", "lol"):
+            source = self.demo if mode == "demo" else self.match
+
+            def look():
+                if mode == "demo":
+                    step = review.number(data.get("step", 0), "演示进度", 99999)
+                    return source.view(step, lang, habit, data.get("pace"))
+                return source.view(lang, habit, data.get("pace"))
+
+            out = look()
+            if data.get("ai"):
+                if not out["playing"]:
+                    raise ValueError("当前没有对局")
+                frame = session.brief(source)
+                line, why, tone = live.local_ai(frame, model, lang)
+                if mode == "lol" and (not look()["playing"] or not live.still_current(frame, session.brief(source))):
+                    raise ValueError("局面已经变化，本次 AI 回复已丢弃")
+                out.update(line=line, why=why, mood=tone, key="ai", by="Ollama", announce=True)
+            return dict(out, source=mode)
+        if mode != "feed" or not self.feed:
+            raise ValueError("该来源未启用")
+        frame, ai = live.from_file(self.feed), None
+        if data.get("ai"):
+            ai = live.local_ai(frame, model, lang)
+            if not live.still_current(frame, live.from_file(self.feed)):
+                raise ValueError("局面已经变化，本次 AI 回复已丢弃")
+        out = self.coach.update(frame, keys, mode, ai, lang)
+        return dict(out, near=[frame["allies"], frame["enemies"]], by="Ollama" if ai else None)
 
     def api(self, name, data):
+        lang = cues.language(data.get("lang"))
         if name == "status":
             return dict(version=__version__, keys=live.DEFAULT_KEYS, winVoices=voice.windows_voices(),
                         voices=list(voice.voices(self.assets)),
                         bridge=self.bridge, connected=self.bridge and links.online(9884),
                         engine=links.online(9886) if voice.voices(self.assets) else False,
-                        feed=bool(self.feed), model=self.model, windows=os.name == "nt")
+                        feed=bool(self.feed), model=self.model, windows=os.name == "nt", banner=bool(self.banner()),
+                        habits={key: cues.habit(key, lang) for key in cues.HABITS})
         keys = live.keymap(data.get("keys"))
         if name == "live":
-            mode = data.get("mode")
-            if mode == "bridge" and self.bridge:
+            if data.get("mode") == "bridge" and self.bridge:
                 return live.bridge_view(keys)
-            if mode == "feed" and self.feed:
-                frame, label = live.from_file(self.feed), "本机数据"
-            elif mode == "demo":
-                step = review.number(data.get("step", 0), "演示进度", 99999)
-                hp, allies, enemies, combat, unspent = DEMO[step // 8 % len(DEMO)]
-                frame = live.event(dict(clock=f"{8+(step//60)%60:02}:{step%60:02}", hp=hp,
-                                        allies=allies, enemies=enemies, combat=combat,
-                                        level=9+step//24%8, unspent=unspent))
-                label = "模拟对局"
-            else:
-                raise ValueError("该来源未启用")
-            ai = None
-            if data.get("ai"):
-                if not self.model:
-                    raise ValueError("请通过 --model 启用 Ollama 模型")
-                ai = live.local_ai(frame, self.model)
-                if mode == "feed" and not live.still_current(frame, live.from_file(self.feed)):
-                    raise ValueError("局面已经变化，本次 AI 回复已丢弃")
-            return self.coach.update(frame, keys, label if not ai else "Ollama", ai)
+            return self.situation(data, lang, keys)
         if name == "sample":
             return json.loads((HOME/"examples"/"match.json").read_text("utf8"))
         if name == "import":
@@ -64,14 +83,14 @@ class Studio:
         if name == "review":
             match = review.facts(data.get("match"))
             if data.get("ai") and self.model:
-                result = links.ollama(match, self.model)
+                result = links.ollama(match, self.model, lang)
             elif data.get("ai"):
                 raise ValueError("需要配置本地模型")
             else:
-                result = review.local_review(match)
+                result = review.local_review(match, lang)
             for field in ("good", "fix", "drill", "voice"):
                 result[field] = live.remap(result[field], live.DEFAULT_KEYS, keys)
-            return result
+            return dict(result, facts=match, progress=review.progress(match, data.get("previous"), lang))
         if name == "recap" and self.bridge:
             result = links.from_coach()
             if "review" in result:
@@ -120,9 +139,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_data(403, {})
-        name = "index.html" if self.path == "/" else self.path[1:]
-        if name == "guide.html":
-            return self.send_data(200, guide.render().encode(), "text/html; charset=utf-8")
+        name = self.path.partition("?")[0][1:] or "index.html"
+        if name in ("guide.html", "guide.en.html"):
+            return self.send_data(200, guide.render(lang="en" if "en" in name else "zh").encode(), "text/html; charset=utf-8")
+        if name == "banner" and self.server.studio.banner():
+            picture = self.server.studio.banner()
+            return self.send_data(200, picture.read_bytes(), mimetypes.guess_type(picture.name)[0] or "image/jpeg")
         if name == "guide.css":
             return self.send_data(200, (WEB / name).read_bytes(), "text/css")
         if name in guide.IMAGES:
@@ -132,13 +154,13 @@ class Handler(BaseHTTPRequestHandler):
         raw = (WEB / name).read_bytes()
         if name == "index.html":
             raw = raw.replace(b"SESSION_TOKEN", self.server.token.encode())
-        mime = {"app.js": "text/javascript", "app.css": "text/css", "mark.svg": "image/svg+xml"}.get(name) or mimetypes.guess_type(name)[0]
-        self.send_data(200, raw, mime or "application/octet-stream")
+        self.send_data(200, raw, STATIC[name])
 
     def do_POST(self):
         if (not self.allowed() or not self.path.startswith("/api/") or
                 self.headers.get("X-Studio") != self.server.token or self.headers.get_content_type() != "application/json"):
             return self.send_data(403, {"error": "请从本机打开工作台，重启后请刷新页面"})
+        lang = "zh"
         try:
             size = int(self.headers["Content-Length"])
             if not 0 < size <= 900000:
@@ -146,6 +168,7 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):
                 raise ValueError("请求应是 JSON 对象")
+            lang = cues.language(data.get("lang"))
             result = self.server.studio.api(self.path[5:], data)
             if isinstance(result, tuple):
                 raw, tone, actual = result
@@ -154,11 +177,11 @@ class Handler(BaseHTTPRequestHandler):
         except (ConnectionResetError, BrokenPipeError):
             return
         except ValueError as exc:
-            return self.send_data(400, {"error": str(exc)[:180]})
+            return self.send_data(400, {"error": i18n.error(str(exc)[:180], lang)})
         except (KeyError, TypeError, AttributeError, OverflowError):
-            return self.send_data(400, {"error": "请检查输入格式"})
+            return self.send_data(400, {"error": i18n.error("请检查输入格式", lang)})
         except Exception:
-            return self.send_data(500, {"error": "本机服务暂时不可用，请检查连接和语音包"})
+            return self.send_data(500, {"error": i18n.error("本机服务暂时不可用，请检查连接和语音包", lang)})
 
 
 def server(studio, port):
@@ -171,32 +194,45 @@ def server(studio, port):
 def main():
     if os.name == "nt" and getattr(sys, "frozen", False):
         import ctypes
-        ctypes.windll.kernel32.SetConsoleTitleW("AI娘 · AI 游戏内实时教练和角色配音工作台")
+        ctypes.windll.kernel32.SetConsoleTitleW("AI Realtime Game Coach · AI娘")
         for stream in (sys.stdout, sys.stderr):
             if stream:
                 stream.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--bridge", action="store_true", help="Connect to local Coach v3 on 9884")
     p.add_argument("--assets", type=Path, default=Path.cwd(), help="Root containing voices and emo_clips")
-    p.add_argument("--feed", type=Path, help="Live JSON snapshot, refreshed at least every 10 s")
+    p.add_argument("--feed", type=Path, help="Your own JSON snapshot, refreshed at least every 10 s")
+    p.add_argument("--lol-url", default=lol.DEFAULT_URL, help="Loopback address of the Live Client Data API")
     p.add_argument("--model", help="Name of an installed local Ollama model")
     p.add_argument("--port", type=int, default=9897)
     p.add_argument("--no-browser", action="store_true")
     group = p.add_mutually_exclusive_group()
     group.add_argument("--install-voice", action="store_true")
     group.add_argument("--start-voice", action="store_true")
+    group.add_argument("--simulate", type=int, metavar="PORT", nargs="?", const=2998,
+                       help="Serve a scripted match in the shape of Riot's Live Client Data API")
     args = p.parse_args()
     if args.install_voice or args.start_voice:
         from studio.setup_voice import manage
         return manage(args.assets, args.install_voice)
-    studio = Studio(args.assets, args.bridge, args.feed, args.model)
+    if args.simulate:
+        with sim.serve(args.simulate) as fake:
+            print(f"Simulated match on http://127.0.0.1:{args.simulate}{lol.PATH}\nCtrl+C to stop", flush=True)
+            try:
+                fake.serve_forever()
+            except KeyboardInterrupt:
+                return
+    try:
+        studio = Studio(args.assets, args.bridge, args.feed, args.model, args.lol_url)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
     try:
         http = server(studio, args.port)
     except OSError:
         raise SystemExit(f"Cannot bind 127.0.0.1:{args.port}. Check the running studio or use --port.")
     with http:
         url = "http://127.0.0.1:" + str(http.server_port) + "/"
-        print(f"AI娘 · AI 游戏内实时教练和角色配音工作台 {__version__}    {url}\nCtrl+C to stop", flush=True)
+        print(f"AI娘 · AI Realtime Game Coach {__version__}    {url}\n关闭此窗口即停止 / Ctrl+C to stop", flush=True)
         if not args.no_browser:
             threading.Timer(.3, webbrowser.open, args=(url,)).start()
         try:

@@ -1,0 +1,31 @@
+name: Bug report · 问题反馈
+description: Something does not work · 有地方不对
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please use invented examples. Do not attach real match reports, recordings or keys. · 请用虚构例子，不要上传真实战绩、录音和密钥。
+  - type: input
+    id: version
+    attributes:
+      label: App version and Windows version · 程序版本和 Windows 版本
+      placeholder: 0.2.0, Windows 11
+    validations: {required: true}
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where? · 哪个部分？
+      options: ["Simulated match · 模拟对局", "Real match · 真实对局", "Review · 赛后复盘", "Voice studio · 角色配音", "Character voice engine · 角色语音引擎", "Installing or starting · 安装或启动", "Documentation · 说明文档"]
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it · 怎么能看到这个问题
+      placeholder: "1. "
+    validations: {required: true}
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect, and what happened? · 应该是什么样，实际是什么样？
+    validations: {required: true}

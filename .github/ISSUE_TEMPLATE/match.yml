@@ -1,0 +1,26 @@
+name: Match feedback · 对局反馈
+description: How did the coach do in a real match? · 真实对局里表现怎么样？
+title: "[Match] "
+labels: [match feedback]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out other players' names. · 请不要写其他玩家的名字。
+  - type: input
+    id: mode
+    attributes:
+      label: Mode, champion and app version · 模式、英雄和程序版本
+      placeholder: ARAM, Lux, 0.2.0
+    validations: {required: true}
+  - type: dropdown
+    id: connected
+    attributes:
+      label: Did it connect? · 接上对局了吗？
+      options: ["Yes · 接上了", "Yes, with a certificate notice · 接上了，但有证书提示", "No · 没接上"]
+    validations: {required: true}
+  - type: textarea
+    id: cues
+    attributes:
+      label: Which cues helped, and which were wrong, late or annoying? · 哪些提示有用，哪些说错了、太晚或太吵？
+      description: The coach log shows the match time of each cue. · 教练记录里有每句提示的时间。
+    validations: {required: true}

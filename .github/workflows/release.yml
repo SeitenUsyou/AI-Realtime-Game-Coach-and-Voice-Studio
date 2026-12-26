@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.13'
       - id: version
         shell: pwsh
         run: |
@@ -28,24 +28,16 @@ jobs:
           $current = python -B -c "import studio; print(studio.__version__)"
           if ($current -ne $version) { throw 'Package and release versions must agree' }
           "tag=v$version" >> $env:GITHUB_OUTPUT
-      - run: python -X utf8 -m unittest discover -s tests -v
+      - run: python -B -X utf8 -m unittest discover -s tests -v
       - run: node --check web/app.js
       - name: Build and verify the Windows executable
         shell: pwsh
         run: |
           python -m pip install "pyinstaller>=6.10,<7"
-          python -m PyInstaller --onefile --name AI-Game-Coach --add-data "studio/index_server.py;studio" --add-data "web;web" --add-data "docs;docs" --add-data "examples/match.json;examples" run.py
-          $app = Start-Process -FilePath .\dist\AI-Game-Coach.exe -ArgumentList '--no-browser','--port','9897' -PassThru -WindowStyle Hidden
-          try {
-            $page = $null
-            foreach ($i in 1..40) {
-              Start-Sleep -Milliseconds 500
-              try { $page = Invoke-WebRequest -Uri http://127.0.0.1:9897/ -TimeoutSec 2; break } catch {}
-            }
-            if (!$page -or $page.Content -notmatch 'VOICE STUDIO') { throw 'Packaged server failed' }
-          } finally {
-            if (!$app.HasExited) { taskkill.exe /T /F /PID $app.Id }
-          }
+          python tools/build_exe.py
+          if ($LASTEXITCODE) { throw "Build failed" }
+          python -X utf8 tools/check_exe.py
+          if ($LASTEXITCODE) { throw "The packaged program failed its check" }
           python -X utf8 package_windows.py
           if ($LASTEXITCODE) { throw "Starter kit failed" }
           Copy-Item -LiteralPath LICENSE -Destination dist
@@ -60,6 +52,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: verified-build
@@ -70,18 +65,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.build.outputs.tag }}
         run: |
+          python3 tools/release_notes.py "$TAG" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > dist/notes.md
           cd dist
           sha256sum -c SHA256SUMS.txt
           gh release create "$TAG" AI-Game-Coach-Windows.zip AI-Game-Coach.exe SHA256SUMS.txt LICENSE \
-            --target "$GITHUB_SHA" --title "AI娘 · AI 游戏内实时教练和角色配音工作台｜英雄联盟（LOL） $TAG" \
-            --notes "**打 LOL 时，让 AI娘 手把手实时教你。** 接入实时局面，选好声音，打开播报。人数落后时提醒你留退路，残血时提醒你小心下一轮伤害。
-
-          目前主要面向《英雄联盟》（LOL）。公开版先用模拟对局教学。
-
-          新手推荐下载 AI-Game-Coach-Windows.zip，右键全部解压。双击 00 看图文教程，双击 01 打开工作台。内含中文教程、角色语音安装助手和本地 AI 启动器。只用基本功能也可单独下载 EXE。文件未签名，请核对 SHA256SUMS.txt。
-
-          首次启动使用虚构对局。中文 WAV 需要 Windows 中文声音。真实游戏数据、IndexTTS 模型、授权录音与 Ollama 均需另行准备。
-
-          Windows x64 starter kit. Extract the entire ZIP and open 01. Optional models and recordings are separate.
-
-          [从零安装](https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/start.md) · [English](https://github.com/$GH_REPO/blob/$GITHUB_SHA/README.en.md) · [插画署名与使用范围](https://github.com/$GH_REPO/blob/$GITHUB_SHA/ARTWORK.md)"
+            --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md

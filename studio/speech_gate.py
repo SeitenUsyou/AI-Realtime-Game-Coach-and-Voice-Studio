@@ -24,6 +24,7 @@ def clean_line(text: str) -> Tuple[str, str]:
     return re.sub(r"\s+", " ", s).strip(), mood
 
 
+CJK = re.compile(r"[\u3400-\u9fff]")
 DANGER = re.compile(r"血|退|撤|跑|躲|死|危险|小心|别")
 
 
@@ -42,9 +43,11 @@ HANG = re.compile(r"(要是|如果|虽然|尽管|但是?|不过|而且|因为|�
 
 def shorten(text: str, limit: int) -> str:
     """只在一句话说完的地方收尾。第一句本身就长时，多说几个字也把它说完。"""
+    if not CJK.search(text):
+        limit *= 3  # An English line needs about three times as many characters
     if len(text) <= limit:
         return text
-    ends = [m.end() for m in re.finditer("[。！？!?~～；;]+", text)]
+    ends = [m.end() for m in re.finditer(r"[。！？!?~～；;]+|\.(?=\s|$)", text)]
     fit = [e for e in ends if e <= limit]
     if fit and fit[-1] >= min(10, limit // 3):
         return re.sub(r"[；;]+$", "。", text[:fit[-1]])
@@ -67,6 +70,10 @@ def shorten(text: str, limit: int) -> str:
 
 
 def similar(a: str, b: str) -> float:
+    if not CJK.search(a + b):
+        x, y = (Counter(re.findall(r"[a-z0-9']+", s.lower())) for s in (a, b))
+        total = min(sum(x.values()), sum(y.values()))
+        return sum((x & y).values()) / total if total else 0.0
     n = lambda s: re.sub(r"[^\w\u4e00-\u9fff]|喵|呀|啦|哦|吧|呢", "", s)
     g = lambda s: Counter(s[i:i + 2] for i in range(len(s) - 1))
     x, y = g(n(a)), g(n(b))

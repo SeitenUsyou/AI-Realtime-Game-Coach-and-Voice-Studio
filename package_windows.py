@@ -39,15 +39,16 @@ TASKS = {"01-打开工作台.cmd": "", "02-安装角色引擎.cmd": "--install-v
 
 def build():
     with ZipFile(ZIP, "w", compression=ZIP_DEFLATED) as archive:
-        for path in (EXE, Path("LICENSE"), Path("ARTWORK.md")):
+        for path in (EXE, Path("LICENSE")):
             archive.write(path, BASE + path.name)
         for name, arg in TASKS.items():
             cmd = START + (AI if name.startswith("04") else "")
             cmd += '".\\AI-Game-Coach.exe" ' + arg + '\n' + ('pause\n' if name.startswith("02") else 'if errorlevel 1 pause\n')
             archive.writestr(BASE + name, cmd.replace("\n", "\r\n").encode("ascii"))
-        for folder in ("voices/actor/", "emo_clips/actor/"):
+        for folder in ("voices/actor/", "emo_clips/actor/", "theme/"):
             archive.writestr(BASE + folder, "")
         archive.writestr(BASE + "00-第一次用请看这里.html", guide.render(offline=True).encode("utf8"))
+        archive.writestr(BASE + "00-English-guide.html", guide.render(offline=True, lang="en").encode("utf8"))
         archive.writestr(BASE + "新手指南.txt", guide.plain().replace("\n", "\r\n").encode("utf-8-sig"))
     with ZipFile(ZIP) as archive:
         if archive.testzip() or archive.read(BASE + EXE.name) != EXE.read_bytes():

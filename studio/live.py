@@ -1,4 +1,4 @@
-"""Game-independent live coaching from explicitly provided visible state."""
+"""Coaching for a user-supplied JSON feed, key remapping and the optional local model."""
 import json
 import re
 import threading
@@ -50,13 +50,33 @@ def still_current(before, after):
         minutes, sec = map(int, frame["clock"].split(":"))
         return minutes * 60 + sec
     elapsed = seconds(after) - seconds(before)
+    if "dead" in before:
+        return 0 <= elapsed <= 15 and before["dead"] == after["dead"] and abs(before["hp"] - after["hp"]) <= 20
     return (0 <= elapsed <= 8 and abs(before["hp"] - after["hp"]) <= 8
             and (before["hp"] <= 30) == (after["hp"] <= 30)
             and (before["hp"] == 0) == (after["hp"] == 0)
             and all(before[k] == after[k] for k in ("level", "allies", "enemies", "combat", "unspent")))
 
 
-def advice(frame):
+ADVICE_EN = {
+    "dead": ("Waiting to respawn. Think back to where you stood.", "Check where your team is first, then decide which side to enter from."),
+    "low": ("{hp}% health left. Mind the next burst.", "See if an ally can cover you, and keep a dash or move somewhere safe."),
+    "fewer": ("It is {near} against {enemies} here. Keep a way out.", "Check how far away your team is, or step back and wait for them."),
+    "level": ("You levelled up. How do you want to play the next wave?", "Rank up something to poke with, or something to stay safe."),
+    "fight": ("Watch where your front line is and stay in reach of your team.", "Look out for crowd control and leave yourself room for the next hit."),
+    "free": ("You have a moment. Look at the next target.", "Tidy up your items, or agree on where to group next."),
+}
+
+
+def advice(frame, lang="zh"):
+    if lang == "en":
+        near, enemies = frame["allies"] + 1, frame["enemies"]
+        key, tone = (("dead", "gentle") if not frame["hp"] else ("low", "urgent") if frame["hp"] <= 30 else
+                     ("fewer", "urgent") if enemies > near else
+                     ("level", "playful") if frame["unspent"] and not frame["combat"] else
+                     ("fight", "proud") if frame["combat"] else ("free", "calm"))
+        line, why = ADVICE_EN[key]
+        return line.format(hp=frame["hp"], near=near, enemies=enemies), why, tone
     hp, near, enemies = frame["hp"], frame["allies"] + 1, frame["enemies"]
     if not hp:
         return "阵亡等待中，回想一下刚才的站位。", "复活后先看队伍位置，再决定从哪一侧入场。", "gentle"
@@ -71,11 +91,18 @@ def advice(frame):
     return "现在有空档，看一眼下一处目标。", "可以整理装备，也可以和队友确认下一轮集合的位置。", "calm"
 
 
-def local_ai(frame, model):
+def local_ai(frame, model, lang="zh"):
     context = ("你是中文游戏陪练。根据已知的当前局面提供两种思路，不能代替玩家选择。"
-               "hp 是生命百分比，allies 是附近队友数，不含自己，enemies 是可见对手数。"
-               "技能仅用 Q W E R，召唤师技能用 D F。不要猜测未给出的技能状态或敌方位置。"
+               "hp 是生命百分比，allies 是附近队友数，不含自己，enemies 是可见对手数，gold 是手里没花的金币，"
+               "allies_alive 和 enemies_alive 是双方存活人数，dead 表示自己正在等待复活。"
+               "技能仅用 Q W E R，召唤师技能用 D F。不要猜测未给出的技能状态、冷却时间或敌方位置。"
                '只返回 JSON，voice 为简短口播，why 为一句解释。当前局面 ' + json.dumps(frame))
+    if lang == "en":
+        context = ("You are a friendly game coach. Use only the known situation below and offer two options. "
+                   "Never decide for the player. hp is a health percentage, allies counts nearby allies without the player, "
+                   "enemies counts visible enemies, gold is unspent gold, allies_alive and enemies_alive count living players, "
+                   "dead means the player is waiting to respawn. Do not guess abilities, cooldowns or enemy positions. "
+                   'Return JSON only: "voice" is one short spoken line and "why" is one sentence. Situation ' + json.dumps(frame))
     data = links.local(11434, "/api/chat", dict(model=model, stream=False, format="json",
                        messages=[dict(role="user", content=context)]), timeout=18)
     try:
@@ -126,8 +153,8 @@ class Feed:
         self.last_clock = -1
         self.source = ""
 
-    def update(self, frame, keys, source, ai=None):
-        line, why, tone = ai or advice(frame)
+    def update(self, frame, keys, source, ai=None, lang="zh"):
+        line, why, tone = ai or advice(frame, lang)
         seconds = sum(int(n)*w for n, w in zip(frame["clock"].split(":"), (60, 1)))
         with self.lock:
             if source != self.source or seconds < self.last_clock - 15:

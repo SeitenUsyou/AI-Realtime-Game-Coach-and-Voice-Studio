@@ -94,6 +94,8 @@ def _segment(part: str, phonetic: bool) -> str:
 
 def prepare(text: str, *, phonetic: bool = True) -> str:
     """对朗读副本规范化。保留已有读音标记，纯文本模式只保留字面内容。"""
+    if not re.search(r"[\u3400-\u9fff]", text or "") and re.search(r"[a-z]{3}", text or ""):
+        return re.sub(r"\s+", " ", (text or "").strip())  # 纯英文台词交给引擎自己读
     parts = _TAG.split((text or "").strip())
     for i in range(len(parts)):
         if i % 2:

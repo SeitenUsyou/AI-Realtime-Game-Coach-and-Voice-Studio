@@ -1,11 +1,15 @@
-# AI娘五人横幅 · Artwork credits
+# Artwork · 图片说明
 
-从左至右为 Grok、Claude、GPT、Gemini 和 DeepSeek。横幅是根据角色设定重新绘制、组合的 AI 辅助二创，用于这个免费项目的非商业展示。角色与模型提供方没有官方合作关系。画面不代表软件附赠相应音色或服务。
+**From version 0.2.0** the logo (`web/mark.svg`), the cover (`docs/cover.png`), the screenshots and the animations were made for this project and are covered by the [MIT license](LICENSE). Screenshots show the simulated match with invented champions. No game artwork is included.
 
-- 角色设计及立绘参考来自 [ZipZipPipe《AI娘化》](https://www.pixiv.net/artworks/148186519)，另见[作者的分享和二创说明](https://www.bilibili.com/video/BV1bARXBYEZz/)及[资料索引](https://github.com/shuaizenge/ai-girls/blob/main/NOTICE.md)。
-- DeepSeek 鲸鱼娘原型来自上善无形，女仆二次设计来自 ZipZipPipe。响应[原作说明](https://www.bilibili.com/video/BV1tE9XBbErS/)，该部分改绘按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans) 署名、非商业、相同方式共享。
-- 本项目对合图所作的新增绘制和编排，在可授权范围内同样按 CC BY-NC-SA 4.0 分享。其余角色保留各自原有权利，未确认统一许可。不得将此说明理解为代原作者授权。
+**Versions 0.1.0 to 0.1.3** used an illustration of five characters. It was an AI-assisted, non-commercial fan work based on *AI娘化* by [ZipZipPipe](https://www.pixiv.net/artworks/148186519), with the original DeepSeek whale character by 上善无形 ([source](https://www.bilibili.com/video/BV1tE9XBbErS/)). It was never covered by the MIT license, and the rights to the character designs remain with their creators. It is no longer part of the project. If you reuse those older files, keep the credits and do not use them commercially.
 
-MIT 适用于本项目代码。web/coach.jpg、docs/cover.jpg 和截图中的对应画面单独适用以上说明。使用图片时请保留署名、来源和改动说明。若要商用或只需要 MIT 代码，请替换插画及相关截图后重新构建。
+You can show your own picture on the page: put it in `theme/banner.jpg`. It stays on your computer.
 
-The code is MIT licensed. Artwork is separate. Character designs by ZipZipPipe, original DeepSeek whale character by 上善无形. The banner is an AI-assisted reinterpretation. Our contributions to this non-commercial illustration are shared under CC BY-NC-SA 4.0 to the extent we can license them. The original designs retain their respective terms. No endorsement is implied.
+---
+
+**从 0.2.0 起**，标志、封面、截图和动图都是为本项目制作的，按 [MIT](LICENSE) 许可使用。截图里是模拟对局和虚构英雄，不含游戏美术素材。
+
+**0.1.0 到 0.1.3** 用过一张五位角色的插画。那是根据 [ZipZipPipe《AI娘化》](https://www.pixiv.net/artworks/148186519) 绘制的 AI 辅助二创，仅作非商业展示，其中 DeepSeek 鲸鱼娘原型来自上善无形（[出处](https://www.bilibili.com/video/BV1tE9XBbErS/)）。它不在 MIT 许可范围内，角色设计的权利属于原作者。现在的版本已经不再使用。如果要用旧文件，请保留署名，不要商用。
+
+想在页面上显示自己的图片，可以放到 `theme/banner.jpg`，它只留在你的电脑上。

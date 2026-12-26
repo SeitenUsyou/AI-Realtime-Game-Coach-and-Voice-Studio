@@ -38,7 +38,10 @@ class SetupTests(unittest.TestCase):
             with ZipFile(archive) as bag:
                 self.assertIn("IndexTTS 2.5", bag.read(kit.BASE + "新手指南.txt").decode("utf-8-sig"))
                 html = bag.read(kit.BASE + "00-第一次用请看这里.html").decode("utf8")
-                self.assertIn("英雄联盟（LOL）", html)
+                self.assertIn("接上我正在打的 LOL 对局", html)
+                english = bag.read(kit.BASE + "00-English-guide.html").decode("utf8")
+                self.assertIn("Connect your own match", english)
+                self.assertEqual(english.count('src="data:image/jpeg;base64,'), 3)
                 self.assertEqual(html.count('src="data:image/jpeg;base64,'), 3)
                 self.assertNotIn('href="/guide.css"', html)
                 for name, action in kit.TASKS.items():
