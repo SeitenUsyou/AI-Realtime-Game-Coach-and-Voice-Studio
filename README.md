@@ -19,6 +19,7 @@ It says one short sentence when it matters, then helps you practise one habit in
 <a href="docs/start.en.md">Beginner guide</a> ·
 <a href="docs/manual.en.md">Full manual</a>
 </p>
+<p align="center">Turn the sound on: the browser version lets you hear three sample coach voices.</p>
 
 ![The coach following a simulated match](docs/demo.en.gif)
 

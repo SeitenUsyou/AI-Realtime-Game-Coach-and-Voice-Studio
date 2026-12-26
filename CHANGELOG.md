@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The web demo now speaks with three sample coach voices in English and Chinese. Pick one and listen. 网页演示新增三个教练声音，可以直接试听。
+- Fixed: the sample match showed a Chinese champion name in English.
+
 ## 0.2.0
 
 **The coach can now follow a real League of Legends match.** Before this version the public build played a demo, and real matches needed a separate data source.

@@ -286,17 +286,20 @@ function settings(){
   return {voice:$("speaker").value, mood:$("mood").value, speed:Number($("speed").value)/100,strength:Number($("strength").value)/100,
     seed:$("seed").value===""?null:Number($("seed").value)};
 }
+// Recorded sample voices exist only in the web demo, see demo/voice/README.md.
+const coach = id => !!statusInfo?.coaches?.includes(id);
 function updateVoice() {
-  const s=settings(), sys=s.voice==="system"||!!statusInfo?.winVoices[s.voice], browser=s.voice==="browser", bridge=mode==="bridge";
+  const s=settings(), sample=coach(s.voice), sys=sample||s.voice==="system"||!!statusInfo?.winVoices[s.voice], browser=s.voice==="browser", bridge=mode==="bridge";
   $("liveSpeaker").value=s.voice; $("quickVoice").hidden=bridge;
-  $("voiceSummary").textContent=bridge?T("sumBridge"):T("speed")+" "+s.speed.toFixed(2)+" × · "+(browser?T("sumBrowser"):sys?T("sumSys"):T("sumActor")+" · "+Math.round(s.strength*100)+"%");
+  $("voiceSummary").textContent=bridge?T("sumBridge"):T("speed")+" "+s.speed.toFixed(2)+" × · "+(browser?T("sumBrowser"):sample?T("sumCoach"):sys?T("sumSys"):T("sumActor")+" · "+Math.round(s.strength*100)+"%");
   $("length").textContent=$("script").value.length+" / 600";
   $("speedLabel").textContent=s.speed.toFixed(2)+" ×";$("strengthLabel").textContent=Math.round(s.strength*100)+"%";
   $("mood").disabled=$("strength").disabled=sys||browser;
   $("seedLine").hidden=sys||browser; $("sync").hidden=sys||browser||!statusInfo?.bridge;
-  $("soundNote").textContent=browser?T("noteBrowser"):sys?T("noteSys"):T("noteActor");
+  $("soundNote").textContent=browser?T("noteBrowser"):sample?T("noteCoach"):sys?T("noteSys"):T("noteActor");
   $("make").textContent=browser?T("preview"):T("make");
-  $("engine").textContent=browser?"BROWSER":sys?"WINDOWS":statusInfo?.engine?T("engineOn"):T("engineOff");
+  for(const b of $("coaches").querySelectorAll("button")) b.setAttribute("aria-pressed",String(b.value===s.voice));
+  $("engine").textContent=browser?"BROWSER":sample?"MP3":sys?"WINDOWS":statusInfo?.engine?T("engineOn"):T("engineOff");
 }
 $("script").oninput=()=>{$("script").dataset.dirty="yes";updateVoice();};
 for(const id of ["speaker","speed","strength","mood","seed"]) $(id).oninput=()=>{updateVoice();save("options",settings());};
@@ -323,7 +326,7 @@ function paintTakes() {
     select.onclick=()=>{$("track").value=slot;if(item)restore(item.s);note(T("slot",{s:slot}));};
     row.append(select);
     if(item) {
-      const link=node("a",T("wav"));link.href=item.url;link.download="voice-"+slot+"-"+item.s.voice.replace("/","-")+".wav";
+      const mp3=coach(item.s.voice), link=node("a",T(mp3?"clip":"wav"));link.href=item.url;link.download="voice-"+slot+"-"+item.s.voice.replace("/","-")+(mp3?".mp3":".wav");
       row.append(link,item.audio);
     }
     return row;
@@ -339,13 +342,17 @@ async function audioRequest(text,s,live=false) {
       if(ticket===serial){browserSpeak(clip.line,s);if(!live)$("progress").textContent=T("browserDone");}
       return;
     }
-    const res=await api("render",data,request.signal),blob=await res.blob();
+    const sample=coach(s.voice), res=sample?await window.staticVoice(s.voice,text,request.signal):await api("render",data,request.signal);
+    if(!res && live) return void (ticket===serial && browserSpeak(text,s));
+    if(!res) throw Error(T("onlyRecorded"));
+    const blob=await res.blob();
     if(ticket!==serial)return;
     const url=URL.createObjectURL(blob), audio=new Audio(url);
+    if(sample) audio.playbackRate=audio.defaultPlaybackRate=s.speed;
     current=audio;
     if(live){audio.onended=()=>URL.revokeObjectURL(url);audio.onpause=audio.onended;}
     else {
-      const actual=res.headers.get("X-Actual"), win=statusInfo.winVoices[s.voice];
+      const actual=res.headers.get("X-Actual"), win=sample?T("coach_"+s.voice):statusInfo.winVoices[s.voice];
       const label=(win||(s.voice==="system"?T("sysShort"):s.voice+" · "+moodName(actual)))+" · "+s.speed.toFixed(2)+"×";
       if(clips[slot]) URL.revokeObjectURL(clips[slot].url);
       audio.controls=true;
@@ -395,9 +402,15 @@ async function init(first=false) {
   const options=[...info.voices.map(id=>{const [a,b]=id.split("/");return new Option(T("actorName",{a,b}),id);}),
     ...Object.entries(info.winVoices).map(([id,name])=>new Option(name+" · WAV",id))];
   if(info.windows) options.push(new Option(T("sysVoice"),"system"));
-  options.push(new Option(T("browserVoice"),"browser"));
+  options.push(...(info.coaches||[]).map(id=>new Option(T("coach_"+id),id)), new Option(T("browserVoice"),"browser"));
+  $("coaches").hidden=!info.coaches;
+  $("coaches").lastElementChild.replaceChildren(...(info.coaches||[]).map(id=>{
+    const b=node("button","▶ "+T("coach_"+id)); b.value=id;
+    b.onclick=()=>{$("speaker").value=id;updateVoice();save("options",settings());if(line)speakLive(line).catch(err=>note(err.message));};
+    return b;
+  }));
   $("speaker").replaceChildren(...options); $("liveSpeaker").replaceChildren(...options.map(o=>o.cloneNode(true)));
-  const saved=load("options",null), wanted=first?saved||{}:prior, match_=fitting(info);
+  const saved=load("options",null), wanted=first?saved||{voice:info.coaches?.[0]}:prior, match_=fitting(info);
   if(match_ && (!wanted.voice || (info.winVoices[wanted.voice] && !first))) wanted.voice=match_;
   if(!info.engine && wanted.voice?.includes("/") && match_) wanted.voice=match_;
   restore(wanted); $("pace").value=load("pace","normal");

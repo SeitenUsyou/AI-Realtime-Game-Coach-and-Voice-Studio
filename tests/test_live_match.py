@@ -259,6 +259,7 @@ class HabitTest(unittest.TestCase):
         out = app.api("review", dict(match=dict(champ="Astra", result="Win", kda="8/4/16", kp=75), lang="en"))
         for field in ("good", "fix", "drill", "voice", "source"):
             self.assertNotRegex(out[field], r"[\u3400-\u9fff]")
+        self.assertEqual([app.api("sample", dict(lang=lang))["champ"] for lang in ("zh", "en")], ["星弦", "Astra"])
 
     def test_error_messages_have_english(self):
         sources = "".join(p.read_text("utf8") for p in (*(BASE / "studio").glob("*.py"), BASE / "run.py")
