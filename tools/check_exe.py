@@ -1,4 +1,5 @@
 """Start the packaged program and play a whole simulated match through it."""
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import re
@@ -16,16 +17,17 @@ with socket.socket() as probe:  # a free port, so that a workbench which is alre
 HOME = f"http://127.0.0.1:{PORT}/"
 
 
-def ask(name, token, **body):
+def ask(name, token, /, **body):
     request = urllib.request.Request(HOME + "api/" + name, json.dumps(body).encode(),
                                      {"Content-Type": "application/json", "X-Studio": token})
     return json.loads(urllib.request.urlopen(request, timeout=15).read())
 
 
-def main():
-    program = Path(sys.argv[1]) if len(sys.argv) > 1 else EXE
+@contextmanager
+def running(program, *options):
+    """Start the program and hand over its page. It is closed again at the end."""
     command = [str(program)] if program.suffix == ".exe" else [sys.executable, "-B", str(program)]
-    app = subprocess.Popen([*command, "--no-browser", "--port", str(PORT)])
+    app = subprocess.Popen([*command, "--no-browser", "--port", str(PORT), *options])
     try:
         for _ in range(60):
             time.sleep(.5)
@@ -38,7 +40,15 @@ def main():
                 continue
         else:
             raise SystemExit("The packaged server did not start")
-        token = re.search(r'name="session" content="(\w+)"', page)[1]
+        yield re.search(r'name="session" content="(\w+)"', page)[1]
+    finally:
+        if sys.platform == "win32":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(app.pid)], capture_output=True)
+        app.kill()
+
+
+def main():
+    with running(Path(sys.argv[1]) if len(sys.argv) > 1 else EXE) as token:
         for name in ("app.js", "words.js", "tick.js", "prep.js", "app.css", "mark.svg", "guide.html", "guide.en.html", "live.jpg", "live.en.jpg"):
             assert len(urllib.request.urlopen(HOME + name, timeout=5).read()) > 100, name
         status = ask("status", token)
@@ -48,10 +58,6 @@ def main():
         assert ask("live", token, mode="lol", lang="en")["phase"] == "waiting"
         assert ask("review", token, match=end["ended"], lang="en")["habit"] == "regroup"
         print("OK", status["version"], len(status["winVoices"]), "Windows voices")
-    finally:
-        if sys.platform == "win32":
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(app.pid)], capture_output=True)
-        app.kill()
 
 
 if __name__ == "__main__":
