@@ -115,7 +115,7 @@ class AdapterTest(unittest.TestCase):
             url = f"http://127.0.0.1:{fake.server_port}"
             document, verified = lol.fetch(url)
             self.assertEqual((lol.parse(document)["clock"], verified), ("00:20", False))
-            fake.rate = 10 ** 9
+            fake.began -= 10 ** 6  # well past the end, whatever the resolution of the clock
             with self.assertRaises(lol.NoGame):
                 lol.fetch(url)
             fake.shutdown()
