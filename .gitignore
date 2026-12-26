@@ -40,3 +40,7 @@ Thumbs.db
 runtime/
 site/
 theme/
+
+# Synthetic sample voices of the web demo
+!demo/voice/*.mp3
+!demo/voice/lines.json
