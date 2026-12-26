@@ -4,7 +4,7 @@
 <body>
 <header><div class="bar wrap"><img src="/mark.svg" width="36" alt=""><div class="brand">AI 游戏内实时教练和角色配音工作台<small>GAME COACH &nbsp; / &nbsp; VOICE STUDIO</small></div>
 <nav><button data-tab="live" class="on">实时教练</button><button data-tab="review">赛后复盘</button><button data-tab="voice">角色配音</button></nav>
-<button class="status" id="refresh" title="重新检测本机服务">检测服务</button></div></header>
+<button id="guide" class="link">新手指南</button><button class="status" id="refresh" title="重新检测本机服务">检测服务</button></div></header>
 <main class="wrap">
 <section id="live">
 <div class="hero">
@@ -19,10 +19,14 @@
 <div class="grid">
 <article><div class="head"><h2>教练记录</h2><span class="tag">SESSION</span></div>
 <div id="history"><p class="muted">等待第一条提示</p></div><p id="liveNote" class="muted"></p></article>
-<article><div class="head"><h2>游戏键位</h2><button id="editKeys" class="link">自定义</button></div>
+<article><div class="head"><h2>播报声音</h2><button id="openVoice" class="link">打开配音台 ↗</button></div>
+<label id="quickVoice">当前音源<select id="liveSpeaker"></select></label>
+<p id="voiceSummary" class="muted"></p>
+<details id="more"><summary>更多设置</summary>
+<div class="head"><h2>游戏键位</h2><button id="editKeys" class="link">自定义</button></div>
 <div id="caps"></div><div class="tools" id="keyTools" hidden><button id="saveKeys">保存到本机</button><button id="reset">恢复默认</button></div>
 <p id="keyHint" class="muted">默认技能 Q W E R，召唤师技能 D F。</p>
-<div id="hotkeys" hidden><hr><small>原副屏快捷键</small><p>F6 问战术　 F7 比强化　 F8 语音开关</p></div></article></div>
+<div id="hotkeys" hidden><hr><small>原副屏快捷键</small><p>F6 问战术　 F7 比强化　 F8 语音开关</p></div></details></article></div>
 </section>
 <section id="review" hidden>
 <div class="pageTitle"><small>02　/　MATCH REVIEW</small><h1>赛后复盘</h1><p>从一次交战里，选出下一局值得练的一个动作。</p></div>
@@ -53,6 +57,17 @@
 <div class="tools"><button id="sync" hidden>将音色和参数应用到教练</button></div>
 <p id="soundNote" class="muted"></p></article></div>
 </section>
-<footer>本机工作台　<span id="version"></span>　 /　MIT <span>仅使用自己拥有或已获授权的声音</span></footer>
+<footer>本机工作台　<span id="version"></span>　 /　代码 MIT
+<a href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/blob/main/ARTWORK.md" rel="noreferrer" target="_blank">角色设计 · ZipZipPipe / 上善无形　非商业二创 ↗</a><span>仅使用自己拥有或已获授权的声音</span></footer>
+<dialog id="start">
+<div class="head"><h2>第一次用？先听一条教练语音</h2><button id="closeGuide">关闭</button></div>
+<p id="checkVoice"></p><p id="checkEngine"></p>
+<ol><li>进入实时教练，点「暂停演示」，用「下一幕」选一句话。默认对局是虚构的。</li>
+<li>点「送到配音台」，检查台词和音源，再点「合成并试听」。</li>
+<li>听完可下载 WAV。改选录音位置 B，换个语速，再录一遍。关闭前请下载。</li></ol>
+<button class="primary" id="tryVoice">去配音台试一句</button>
+<h3>还没有中文声音？</h3><p>按 Win + I，进入「时间和语言 → 语音 → 管理语音 → 添加语音」，安装中文（简体，中国）。安装完成后关闭工作台黑色窗口，重新启动。</p>
+<h3>想用自己的录音？</h3><p>下载 Windows 完整包并全部解压。跟随「新手指南.txt」，依次运行 02 安装和 03 启动。AI 文字模型可选，见 04。接入真实局面另需获准的数据源。</p>
+<a href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/blob/main/docs/start.md" rel="noreferrer" target="_blank">打开完整安装教程 ↗</a></dialog>
 </main><div id="toast" hidden role="alert"></div>
 </body></html>

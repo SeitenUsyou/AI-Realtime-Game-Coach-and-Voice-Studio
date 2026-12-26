@@ -119,12 +119,18 @@ function restart() {
   const demo=$("mode").value==="demo", bridge=$("mode").value==="bridge";
   $("pause").hidden=$("advance").hidden=!demo; $("pause").textContent="暂停演示";
   $("hotkeys").hidden=$("external").hidden=!bridge; $("auto").hidden=bridge;
+  updateVoice();
   $("ask").hidden=bridge || !statusInfo.model;
   $("liveNote").textContent=demo?"演示使用虚构数据，每 8 秒切换一幕。未连接真实游戏。":"仅使用当前来源提供的局面。";
   $("history").replaceChildren(node("p","等待第一条提示"));
   tick();
 }
 $("mode").onchange=restart;
+bind("openVoice",()=>go("voice"));
+$("liveSpeaker").onchange=()=>{
+  stop(); $("speaker").value=$("liveSpeaker").value;
+  updateVoice();save("options",settings());
+};
 bind("pause",()=>{paused=!paused;$("pause").textContent=paused?"继续演示":"暂停演示";if(paused)stop();});
 bind("advance",()=>{step=(Math.floor(step/8)+1)*8;tick();});
 bind("copyCall",()=>sendToStudio(line?.line,line?.mood));
@@ -183,7 +189,12 @@ function settings(){
     seed:$("seed").value===""?null:Number($("seed").value)};
 }
 function updateVoice() {
-  const s=settings(), sys=s.voice==="system", browser=s.voice==="browser";
+  const s=settings(), sys=s.voice==="system"||!!statusInfo?.winVoices[s.voice], browser=s.voice==="browser";
+  const bridge=$("mode").value==="bridge";
+  $("liveSpeaker").value=s.voice;
+  $("quickVoice").hidden=bridge;
+  $("voiceSummary").textContent=bridge?"实战播报由原副屏控制。局外可在配音台试听，确认后再把声音应用到教练。":
+    "语速 "+s.speed.toFixed(2)+" ×　·　"+(browser?"仅本机试听":sys?"依赖已安装的系统语言包":"自动匹配语气　·　强度 "+Math.round(s.strength*100)+"%");
   $("length").textContent=$("script").value.length+" / 600";
   $("speedLabel").textContent=s.speed.toFixed(2)+" ×";$("strengthLabel").textContent=Math.round(s.strength*100)+"%";
   $("mood").disabled=$("strength").disabled=sys||browser;
@@ -243,7 +254,7 @@ async function audioRequest(text,s,live=false) {
     if(live){audio.onended=()=>URL.revokeObjectURL(url);audio.onpause=audio.onended;}
     else {
       const actual=res.headers.get("X-Actual");
-      const label=(s.voice==="system"?"系统语音":s.voice+" · "+(titles[actual]||actual))+" · "+s.speed.toFixed(2)+"×";
+      const label=statusInfo.winVoices[s.voice]?statusInfo.winVoices[s.voice]+" · "+s.speed.toFixed(2)+"×":(s.voice==="system"?"系统语音":s.voice+" · "+(titles[actual]||actual))+" · "+s.speed.toFixed(2)+"×";
       if(clips[slot]) URL.revokeObjectURL(clips[slot].url);
       audio.controls=true;
       audio.onplay=()=>{for(const take of Object.values(clips))if(take.audio!==audio)take.audio.pause();};
@@ -277,6 +288,9 @@ function restore(s) {
 async function init(first=false) {
   const info=await api("status"), prior=settings(), mode=$("mode").value;
   statusInfo=info;
+  const count=Object.keys(info.winVoices).length;
+  $("checkVoice").textContent=count?"已找到 "+count+" 个 Windows 中文语音，可直接合成 WAV。":info.windows?"未找到新版中文语音。可先用系统语音测试英文 Your team is ready.":"可使用浏览器本地语音试听，导出 WAV 需要角色服务。";
+  $("checkEngine").textContent="角色参考音 "+info.voices.length+" 份　·　"+(info.engine?"IndexTTS 在线":info.voices.length?"IndexTTS 未连接":"未配置声库")+"　·　"+(info.model?"已指定 "+info.model:"使用内置规则");
   keys=keys||load("keys",info.keys);paintKeys();
   $("version").textContent="v"+info.version;
   $("refresh").textContent=info.connected?"副屏在线":info.engine?"语音在线":"本机模式";
@@ -287,11 +301,17 @@ async function init(first=false) {
   $("recap").hidden=!info.bridge;$("aiReview").hidden=!info.model;
   $("speaker").replaceChildren();
   for(const id of info.voices)$("speaker").add(new Option(id.replace("/","  ·  参考 "),id));
+  for(const [id,name] of Object.entries(info.winVoices))$("speaker").add(new Option(name+" · WAV",id));
   if(info.windows)$("speaker").add(new Option("系统离线语音 · WAV","system"));
   $("speaker").add(new Option("浏览器本机语音 · 仅试听","browser"));
+  $("liveSpeaker").replaceChildren(...Array.from($("speaker").options,o=>o.cloneNode(true)));
+  if(!info.engine && Object.keys(info.winVoices).length)$("speaker").value=Object.keys(info.winVoices)[0];
   restore(first?load("options",{}):prior);
   paintTakes();if(first)await fill(await api("sample"));restart();
 }
+bind("guide",()=>$("start").showModal());
+bind("closeGuide",()=>$("start").close());
+bind("tryVoice",()=>{$("start").close();go("voice");$("make").focus();});
 bind("refresh",async()=>{await init();note("服务状态已刷新");});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape")stop();

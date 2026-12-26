@@ -36,7 +36,7 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(live.advice(dict(FRAME, hp=12))[2], "urgent")
         self.assertIn("阵亡", live.advice(dict(FRAME, hp=0))[0])
         self.assertIn("打", live.advice(dict(FRAME, enemies=4))[0])
-        self.assertIn("技能", live.advice(dict(FRAME, unspent=True, combat=False))[0])
+        self.assertIn("升级", live.advice(dict(FRAME, unspent=True, combat=False))[0])
 
     def test_expired_reply(self):
         self.assertTrue(live.still_current(FRAME, dict(FRAME, clock="08:23")))

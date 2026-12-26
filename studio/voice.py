@@ -1,5 +1,7 @@
 """Reference discovery and short, in-memory WAV takes. Only local, named endpoints."""
 import io
+import json
+from functools import lru_cache
 import math
 import os
 from pathlib import Path
@@ -55,6 +57,9 @@ def build(data, root):
         raise ValueError("无法识别情绪")
     target = moods.detect(line, tag) if mood == "auto" else mood
     speed, strength = options(data)
+    if isinstance(voice, str) and voice in windows_voices():
+        return dict(text=speech_text.prepare(line, phonetic=False), speed=speed,
+                    index=int(voice[3:])), target, "system"
     if voice == "system":
         return {"text": speech_text.prepare(line, phonetic=False), "speed": speed}, target, "system"
     if not isinstance(voice, str) or voice not in (refs := voices(root)):
@@ -95,16 +100,64 @@ try {
 """
 
 
+WINRT = r"""
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+[void][Windows.Media.SpeechSynthesis.SpeechSynthesizer,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime]
+[void][Windows.Storage.Streams.DataReader,Windows.Storage.Streams,ContentType=WindowsRuntime]
+$cfg = [IO.StreamReader]::new([Console]::OpenStandardInput(),[Text.Encoding]::UTF8).ReadToEnd() | ConvertFrom-Json
+$voices = @([Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.Language -like "zh-*" } | Sort-Object Language,Id)
+if ($cfg.list) {
+  ConvertTo-Json -Compress -InputObject @($voices | ForEach-Object { $_.DisplayName + " (" + $_.Language + ")" })
+  exit 0
+}
+$method = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+  $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetGenericArguments().Length -eq 1 -and
+  $_.GetParameters().Length -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+} | Select-Object -First 1
+function Wait-VoiceOperation($op, $kind) {
+  $method.MakeGenericMethod($kind).Invoke($null,@($op)).GetAwaiter().GetResult()
+}
+$s = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::new()
+try {
+  $s.Voice = $voices[[int]$cfg.index]
+  $s.Options.SpeakingRate = [double]$cfg.speed
+  $stream = Wait-VoiceOperation ($s.SynthesizeTextToStreamAsync([string]$cfg.text)) ([Windows.Media.SpeechSynthesis.SpeechSynthesisStream,Windows.Media.SpeechSynthesis,ContentType=WindowsRuntime])
+  $r = [Windows.Storage.Streams.DataReader]::new($stream.GetInputStreamAt(0))
+  $count = Wait-VoiceOperation ($r.LoadAsync([uint32]$stream.Size)) ([uint32])
+  $bytes = New-Object byte[] $count
+  $r.ReadBytes($bytes)
+  [Console]::OpenStandardOutput().Write($bytes,0,$bytes.Length)
+} finally { $s.Dispose() }
+"""
+
+
+def powershell(script, req):
+    exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    return subprocess.run([str(exe), "-NoProfile", "-NonInteractive", "-Command", script],
+                          input=json.dumps(req, ensure_ascii=False).encode(), capture_output=True,
+                          timeout=15 if req.get("list") else 45, creationflags=subprocess.CREATE_NO_WINDOW)
+
+
+@lru_cache(maxsize=1)
+def windows_voices():
+    if os.name == "nt":
+        try:
+            names = json.loads(powershell(WINRT, {"list": True}).stdout)
+            if isinstance(names, list):
+                return {f"win{i}": name for i, name in enumerate(names) if isinstance(name, str)}
+        except (ValueError, OSError, subprocess.SubprocessError):
+            pass
+    return {}
+
+
 def windows_wave(req):
-    import json
     if os.name != "nt":
         raise ValueError("系统 WAV 仅在 Windows 可用。请使用浏览器试听或连接本地语音引擎")
-    exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    result = subprocess.run([str(exe), "-NoProfile", "-NonInteractive", "-Command", SAPI],
-                            input=json.dumps(req, ensure_ascii=False).encode(), capture_output=True,
-                            timeout=45, creationflags=subprocess.CREATE_NO_WINDOW)
+    result = powershell(WINRT if "index" in req else SAPI, req)
     if result.returncode == 13:
-        raise ValueError("系统缺少中文离线语音，请选择角色音源，或用英文测试系统 WAV")
+        raise ValueError("请点「新手指南」查看中文语音包安装步骤，也可先输入英文测试")
     if result.returncode:
         raise ValueError("未能调用 Windows 离线语音，请检查语音包")
     return result.stdout

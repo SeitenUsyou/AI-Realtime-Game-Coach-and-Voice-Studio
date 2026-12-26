@@ -65,7 +65,7 @@ def advice(frame):
     if enemies > near:
         return f"附近是 {near} 打 {enemies}，留意退路。", "看看队友的支援距离，也可以先拉开等人。", "urgent"
     if frame["unspent"] and not frame["combat"]:
-        return "还有技能点，看看技能栏。", "基础技能为 Q、W、E，大招为 R。升级前先确认可选技能。", "playful"
+        return "刚升级，下一波想怎么打？", "可以加强消耗，也可以补足自保。看看哪一种更适合现在的阵容。", "playful"
     if frame["combat"]:
         return "留意前排的位置，跟队友保持能互相支援的距离。", "观察控制技能和自己的走位，给下一次输出留下空间。", "proud"
     return "现在有空档，看一眼下一处目标。", "可以整理装备，也可以和队友确认下一轮集合的位置。", "calm"

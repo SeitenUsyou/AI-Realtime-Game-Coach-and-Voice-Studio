@@ -20,3 +20,24 @@ input,textarea,select{background:#0b1722;width:100%;display:block;margin-top:5px
 footer{padding:15px 0 22px;font-size:12px;justify-content:flex-start}footer span:last-child{margin-left:auto}#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#edfaf6;color:#102523;padding:12px 18px;border-radius:10px;max-width:94vw;box-shadow:0 6px 45px #0007;z-index:5}
 @media(max-width:950px){.bar{flex-wrap:wrap;padding:13px 0;gap:8px}.status{margin-left:auto}nav{order:3;width:100%;justify-content:center}.grid{grid-template-columns:1fr}.numbers{margin:0;flex-wrap:wrap;gap:15px}.hero{background-position:60% 40%}.hero h1,.hero p{max-width:65%}.strip{gap:10px}.hero .tools{margin-top:16px}}
 @media(max-width:580px){.brand{font-size:14px}.brand small{font-size:9px}.status{font-size:12px;padding:0}.bar img{width:29px}.hero{min-height:370px;background:linear-gradient(0deg,#071727 5%,#061523cf 48%,transparent 92%),url(/coach.jpg) 77% center/cover;justify-content:flex-end;padding:20px}.hero h1,.hero p{max-width:100%}.hero p{font-size:14px}main{padding-top:13px}.tools button,nav button{font-size:14px;padding:8px 11px}.numbers{gap:10px}.numbers span{font-size:12px}.numbers b{font-size:16px;margin:0}.strip label{font-size:0;gap:0}.strip button,.strip select{padding:6px 9px}.pageTitle p{font-size:13px;width:65%}article{padding:16px}.fields{gap:0 8px}label{font-size:13px}#caps{gap:4px}footer{flex-wrap:wrap}.history{gap:7px}.bar .status{display:none}.pageTitle{background-position:65% center}}
+details#more{border-top:1px solid #263848;margin-top:17px;padding-top:12px}summary{cursor:pointer;color:#a3b5c5;font-size:14px}details[open] summary{margin-bottom:14px}
+
+.hero,.pageTitle{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#142939,#122338 50%,#0b1725)}
+.hero:after,.pageTitle:after{content:"";position:absolute;inset:0 0 0 43%;z-index:-1;background:url(/coach.jpg) no-repeat center 35%/100% auto;mask-image:linear-gradient(90deg,transparent,#000 6%)}
+.hero{min-height:262px;padding:26px 3%}
+.hero h1,.hero p,.hero .tools{max-width:42%}
+.hero h1{font-size:clamp(24px,2.1vw,32px)}
+.pageTitle:after{background-size:cover}
+.pageTitle p{max-width:42%}
+dialog{width:min(92%,620px);color:var(--ink);background:var(--panel);border:1px solid #425366;border-radius:18px;padding:24px}
+dialog::backdrop{background:#040b14cf}
+dialog p,dialog li{color:#c9dbe8;margin:9px 0}dialog h3{margin:18px 0 0}dialog a,footer a{color:var(--mint)}
+footer{flex-wrap:wrap;font-size:12px}
+@media(min-width:951px) and (max-width:1150px){.hero:after{background-size:100% 83%}.bar{gap:6px}.bar button{padding:8px}}
+@media(max-width:950px){
+  .hero,.pageTitle{padding:calc(30vw + 18px) 5% 22px;min-height:0}
+  .hero:after,.pageTitle:after{inset:0 0 auto;height:31vw;background-size:100% auto;background-position:center top;mask-image:linear-gradient(#000 85%,transparent)}
+  .hero h1,.hero p,.hero .tools,.pageTitle p{max-width:100%;width:auto}
+  #guide{margin-left:auto}.status{margin-left:0}.brand{flex:1}
+}
+@media(max-width:600px){.brand{min-width:200px}.bar{gap:4px}.bar img{display:none}.bar button{padding:6px 5px;font-size:13px}.status{font-size:11px}footer{gap:6px}}

@@ -27,7 +27,8 @@ class Studio:
 
     def api(self, name, data):
         if name == "status":
-            return dict(version=__version__, keys=live.DEFAULT_KEYS, voices=list(voice.voices(self.assets)),
+            return dict(version=__version__, keys=live.DEFAULT_KEYS, winVoices=voice.windows_voices(),
+                        voices=list(voice.voices(self.assets)),
                         bridge=self.bridge, connected=self.bridge and links.online(9884),
                         engine=links.online(9886) if voice.voices(self.assets) else False,
                         feed=bool(self.feed), model=self.model, windows=os.name == "nt")
@@ -168,7 +169,13 @@ def main():
     p.add_argument("--model", help="Name of an installed local Ollama model")
     p.add_argument("--port", type=int, default=9897)
     p.add_argument("--no-browser", action="store_true")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--install-voice", action="store_true")
+    group.add_argument("--start-voice", action="store_true")
     args = p.parse_args()
+    if args.install_voice or args.start_voice:
+        from studio.setup_voice import manage
+        return manage(args.assets, args.install_voice)
     studio = Studio(args.assets, args.bridge, args.feed, args.model)
     try:
         http = server(studio, args.port)
