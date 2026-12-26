@@ -41,3 +41,4 @@ footer{flex-wrap:wrap;font-size:12px}
   #guide{margin-left:auto}.status{margin-left:0}.brand{flex:1}
 }
 @media(max-width:600px){.brand{min-width:200px}.bar{gap:4px}.bar img{display:none}.bar button{padding:6px 5px;font-size:13px}.status{font-size:11px}footer{gap:6px}}
+@media(max-width:600px){.brand{font-size:13px;min-width:170px;line-height:1.45}.brand small{letter-spacing:.4px}.bar #guide{flex-shrink:0}}

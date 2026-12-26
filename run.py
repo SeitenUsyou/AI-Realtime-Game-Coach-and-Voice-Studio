@@ -1,4 +1,4 @@
-"""AI 游戏内实时教练和角色配音工作台. Python 3.10+, standard library."""
+"""AI娘 · AI 游戏内实时教练和角色配音工作台. Python 3.10+, standard library."""
 import argparse
 import json
 import mimetypes
@@ -6,6 +6,7 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import secrets
+import sys
 import threading
 import webbrowser
 
@@ -162,6 +163,12 @@ def server(studio, port):
 
 
 def main():
+    if os.name == "nt" and getattr(sys, "frozen", False):
+        import ctypes
+        ctypes.windll.kernel32.SetConsoleTitleW("AI娘 · AI 游戏内实时教练和角色配音工作台")
+        for stream in (sys.stdout, sys.stderr):
+            if stream:
+                stream.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--bridge", action="store_true", help="Connect to local Coach v3 on 9884")
     p.add_argument("--assets", type=Path, default=Path.cwd(), help="Root containing voices and emo_clips")
@@ -183,7 +190,7 @@ def main():
         raise SystemExit(f"Cannot bind 127.0.0.1:{args.port}. Check the running studio or use --port.")
     with http:
         url = "http://127.0.0.1:" + str(http.server_port) + "/"
-        print(f"AI Game Coach & Voice Studio {__version__}    {url}\nCtrl+C to stop", flush=True)
+        print(f"AI娘 · AI 游戏内实时教练和角色配音工作台 {__version__}    {url}\nCtrl+C to stop", flush=True)
         if not args.no_browser:
             threading.Timer(.3, webbrowser.open, args=(url,)).start()
         try:

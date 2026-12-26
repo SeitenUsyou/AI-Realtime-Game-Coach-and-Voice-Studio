@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Put AI娘 in the project, app, console, guide and release titles. Updated the Windows console encoding.
+
 ## 0.1.1
 
 - Added a portable Windows starter kit, in-app help, Chinese WinRT voices and a setup guide.

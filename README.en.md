@@ -1,6 +1,6 @@
 ![Real-time game coaching and voice studio](docs/cover.jpg)
 
-# AI Real-time Game Coach and Voice Studio
+# AI娘 · AI Real-time Game Coach and Voice Studio
 
 [中文](README.md) · [Download source](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/archive/refs/heads/main.zip) · [MIT code](LICENSE) · [Artwork credits and separate terms](ARTWORK.md)
 
