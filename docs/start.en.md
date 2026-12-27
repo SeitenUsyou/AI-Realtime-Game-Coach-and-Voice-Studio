@@ -17,7 +17,7 @@
 2. Click **Turn voice on** and listen for half a minute. The large text is what the coach says. The line below gives the reason and two options.
 3. **Next scene** jumps to the next situation. There are 15.
 
-![Picture 1. The coach and its buttons on the left, the scoreboard on the right, and the log, habit and voice below.](live.en.jpg)
+![Picture 1. The coach and its buttons on the left, the scoreboard on the right, and what your gold buys, the detailed notes, habit and voice below.](live.en.jpg)
 
 **No sound?** Check your headset and the browser tab first. If no English voice is listed under "Coach voice", press Win + I, open Time & language, then Speech, and add an English voice. Close the black window and open 01 again.
 
@@ -28,6 +28,8 @@
 3. A few seconds after loading, the card shows "In game" with your champion.
 4. Click **Turn voice on** and return to the game. If the coach talks too much, set "How often" to "Less".
 5. Next time it waits for your match by itself.
+6. To see what your gold buys, press **Choose items**, then **Download item prices**, and add a few items in the order you want them. You do this once per champion.
+7. For more detail, read the **Detailed notes** below the card. They are never read aloud. Press **Hold this one** if you need more time, or read them after the match at the bottom of the Review page.
 
 **What it reads**: only the match data that Riot's game serves on your own computer. It does not read memory, capture the screen or press keys, and it does not keep any player names.
 

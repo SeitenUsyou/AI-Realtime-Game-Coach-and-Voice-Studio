@@ -37,6 +37,8 @@ python run.py --lol-url http://127.0.0.1:2998      # 终端 2：工作台，选�
 | `studio/tracker.py` | 跟踪一局，决定说哪一句，统计复盘要用的数字 |
 | `studio/cues.py` | 所有中英文提示，以及优先级和间隔 |
 | `studio/session.py` | 后台读取、演示、对局结束 |
+| `studio/shop.py` | 按玩家选好的装备和手上的金币算这一趟买什么，下载价格表 |
+| `studio/notes.py` | 详细笔记，以及让本地模型在另一个线程里补充 |
 | `studio/review.py` | 复盘、挑选目标、对比进步 |
 | `studio/live.py` | 自定义 JSON 数据和本地模型 |
 | `studio/voice.py`、`moods.py`、`speech_text.py` | 声音、语气和中文读音 |

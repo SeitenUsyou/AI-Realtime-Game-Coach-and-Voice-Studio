@@ -10,12 +10,12 @@ import sys
 import threading
 import webbrowser
 
-from studio import cues, guide, i18n, links, live, lol, prep, review, session, sim, voice, __version__
+from studio import cues, guide, i18n, links, live, lol, notes, prep, review, session, shop, sim, voice, __version__
 
 HOME = Path(__file__).resolve().parent
 WEB = HOME / "web"
 STATIC = {"index.html": "text/html; charset=utf-8", "app.js": "text/javascript", "words.js": "text/javascript",
-          "tick.js": "text/javascript", "prep.js": "text/javascript", "app.css": "text/css", "mark.svg": "image/svg+xml"}
+          "tick.js": "text/javascript", "prep.js": "text/javascript", "notes.js": "text/javascript", "app.css": "text/css", "mark.svg": "image/svg+xml"}
 BANNERS = ("banner.jpg", "banner.png", "banner.webp")
 
 
@@ -23,6 +23,7 @@ class Studio:
     def __init__(self, assets, bridge=False, feed=None, model=None, lol_url=lol.DEFAULT_URL, prep_python=None):
         self.assets, self.bridge, self.feed, self.model = assets, bridge, feed, model
         self.prep = prep.Prep(assets, prep_python)
+        self.catalog, self.writer = shop.Catalog(assets), notes.Writer()
         self.coach, self.demo, self.match = live.Feed(), session.Demo(), session.Live(lol_url)
 
     def banner(self):
@@ -52,7 +53,7 @@ class Studio:
                 if mode == "lol" and (not look()["playing"] or not live.still_current(frame, session.brief(source))):
                     raise ValueError("局面已经变化，本次 AI 回复已丢弃")
                 out.update(line=line, why=why, mood=tone, key="ai", by="Ollama", announce=True)
-            return dict(out, source=mode)
+            return dict(out, source=mode, **(self.extras(source, data, lang) if out["playing"] else {}))
         if mode != "feed" or not self.feed:
             raise ValueError("该来源未启用")
         frame, ai = live.from_file(self.feed), None
@@ -63,6 +64,22 @@ class Studio:
         out = self.coach.update(frame, keys, mode, ai, lang)
         return dict(out, near=[frame["allies"], frame["enemies"]], by="Ollama" if ai else None)
 
+    def extras(self, source, data, lang):
+        """What sits beside the spoken cue: the shopping line and the detailed notes."""
+        demo, goals = source is self.demo, data.get("goals")
+        items = shop.DEMO if demo else self.catalog.items
+        goals = shop.DEMO_GOALS if demo else [str(g) for g in goals[:shop.SLOTS]] if isinstance(goals, list) else []
+        with source.lock:
+            state = source.tracker.last
+            if state is None:
+                return {}
+            out = dict(map=str(state["map"]), shop=shop.trip(items, state, goals, lang))
+            if data.get("notes", True):
+                out["book"] = notes.fresh(source.tracker, lang, data.get("match"), data.get("since"))
+        if self.model and data.get("deep") and data.get("notes", True):
+            self.writer.offer(source, self.model, lang)
+        return out
+
     def api(self, name, data):
         lang = cues.language(data.get("lang"))
         if name == "status":
@@ -72,6 +89,10 @@ class Studio:
                         engine=links.online(9886) if voice.voices(self.assets) else False,
                         feed=bool(self.feed), model=self.model, windows=os.name == "nt", banner=bool(self.banner()),
                         habits={key: cues.habit(key, lang) for key in cues.HABITS})
+        if name in ("items", "items-get"):
+            if name == "items-get":
+                self.catalog.download()
+            return dict(version=self.catalog.version, goals=self.catalog.goals(lang))
         if name.startswith("prep-"):
             return self.prep.api(name[5:], data)
         keys = live.keymap(data.get("keys"))

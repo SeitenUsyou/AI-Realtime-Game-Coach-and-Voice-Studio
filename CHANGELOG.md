@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0
+
+**What your gold buys, and detailed notes.** Two panels beside the spoken cue. The voice works as before and never waits for them.
+
+- **What your gold buys.** Choose up to 6 items per champion. The page adds up what you can buy now, part by part, and how much is missing for the next item. It counts the parts you own. It never recommends a build.
+- Item prices come from Riot's Data Dragon and are downloaded only when you press the button.
+- **Detailed notes.** When you die, reach level 6, 11 or 16, or a large objective falls, a longer note explains the state of the match, what changed and two ways to go on.
+- Hold a note to read it in peace, go back to earlier ones, or open the notes of your last 20 matches on the Review page.
+- With a local Ollama model, the model adds its own part to the note on a second thread, so a slow answer never delays the voice.
+- The simulator now gives the player items, so other tools can test shopping logic as well.
+
+**0.4.0 中文说明**
+
+- **手上的钱够买什么。** 先给每个英雄选好最多 6 件想出的装备，页面会按金币算出这一趟能买哪几件、离下一件还差多少，身上的小件会抵价。只算钱，不推荐出装。
+- 装备价格来自 Riot 官方的 Data Dragon，点了按钮才下载。
+- **详细笔记。** 阵亡、到 6 / 11 / 16 级、大型目标被拿下时写一篇详细的：局势、变化、接下来的两种做法。只显示，不朗读。
+- **可以停住慢慢看，也可以往回翻。** 最近 20 局的笔记保存在「赛后复盘」页。
+- 接了本地 Ollama 模型时，由它在后台再补一段，写得慢也不影响播报。
+
 ## 0.3.0
 
 **Prepare a voice.** Turn your own recording or video into a character voice: the Voice studio removes background music and echo, cuts reference clips and saves the one you choose.

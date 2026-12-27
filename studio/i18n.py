@@ -8,6 +8,7 @@ ERRORS = {
     "局面已经变化，本次 AI 回复已丢弃": "The match has moved on, so this AI reply was dropped",
     "当前没有对局": "No match is running",
     "请选择与本机教练匹配的角色": "Choose a voice that the local coach knows",
+    "没能下载装备价格表，请检查网络后重试": "Could not download the item prices. Check the connection and try again",
     "未启用此操作": "This action is not enabled",
     "请从本机打开工作台，重启后请刷新页面": "Open the workbench on this computer. Refresh the page after a restart",
     "请求大小不正确": "The request has the wrong size",

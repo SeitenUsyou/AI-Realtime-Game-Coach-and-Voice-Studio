@@ -37,6 +37,8 @@ It uses plain HTTP on loopback, while the game uses HTTPS with Riot's own certif
 | `studio/tracker.py` | Follows one match, chooses cues, counts what the review needs |
 | `studio/cues.py` | Every sentence in Chinese and English, with priority and waiting time |
 | `studio/session.py` | Background polling, the demo, match end |
+| `studio/shop.py` | Adds up one shopping trip from the player's own list and gold, downloads prices |
+| `studio/notes.py` | Detailed notes, and the local model's part on a second thread |
 | `studio/review.py` | Reviews, habit selection, comparison |
 | `studio/live.py` | Custom JSON feed and the local model |
 | `studio/voice.py`, `moods.py`, `speech_text.py` | Voices, moods and Chinese pronunciation |

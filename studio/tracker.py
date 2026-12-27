@@ -1,7 +1,9 @@
 """Follow one match, decide when a cue is worth saying and keep the numbers the review needs."""
 from collections import deque
+import secrets
 
 from . import cues
+from .notes import Notebook
 
 RICH = 3000  # Gold carried at the time of death
 SHORT = 25   # Seconds alive after a respawn
@@ -31,6 +33,7 @@ class Tracker:
         self.farmed = {m for m in FARM_MINUTES if s and s["t"] > m * 60 + 30}
         self.result = next((e["result"] for e in s["events"] if e["name"] == "GameEnd"), None) if s else None
         self.cue, self.cue_id = None, getattr(self, "cue_id", 0)
+        self.notes, self.match = Notebook(), secrets.token_hex(4)
 
     # ------------------------------------------------------------------ one snapshot per second
     def feed(self, s, habit=None, pace="normal"):
@@ -40,8 +43,14 @@ class Tracker:
             if s["t"] < 90:
                 self._queue("start_habit" if habit in cues.HABITS else "start", s, 40, habit=habit)
         before = self.last or s
-        self._events(s)
+        moments = set()
+        self._events(s, moments)
         self._life(before, s)
+        if s["dead"] and before is not s and (not before["dead"] or s["d"] > before["d"]):
+            moments.add("death")
+        if any(before["level"] < n <= s["level"] for n in (6, 11, 16)):
+            moments.add("level")
+        self.notes.see(s, moments)
         now = self._standing(s)
         self.last = s
         self._choose(s, now, PACES.get(pace, 1.0))
@@ -50,7 +59,7 @@ class Tracker:
     def _queue(self, key, s, patience=14, **facts):
         self.waiting.append((key, facts, s["t"] + patience))
 
-    def _events(self, s):
+    def _events(self, s, moments):
         for e in s["events"]:
             if e["id"] in self.seen:
                 continue
@@ -62,12 +71,17 @@ class Tracker:
                 self.waiting = [w for w in self.waiting if w[0] != "multikill"]
                 self._queue("multikill", s, 8, n=e["streak"])
             elif name in cues.OBJECTIVES and by:
+                side = "theirs" if by == "enemy" else "ours"
+                self.notes.took(side, name)
+                moments.add("objective")
                 self._queue("objective_theirs" if by == "enemy" else "objective_ours", s, 20, what=name)
             elif name == "InhibKilled" and e["lost"] is not None:
+                moments.add("inhibitor")
                 self._queue("inhibitor_theirs" if e["lost"] else "inhibitor_ours", s, 20)
             elif name == "GameEnd":
                 self.result = e["result"]
                 self.waiting = []
+                moments.add("end")
                 self._queue("end", s, 60)
 
     def _life(self, before, s):
@@ -82,6 +96,7 @@ class Tracker:
             rich, short = s["gold"] >= RICH, alive is not None and alive <= SHORT
             self.rich += rich
             self.short += short
+            self.notes.deaths.append(dict(t=round(t), gold=s["gold"], rich=rich, short=short, alive=max(1, round(alive)) if short else None))
             self.waiting = []
             if short:
                 self._queue("death_short", s, 10, alive=max(1, round(alive)))

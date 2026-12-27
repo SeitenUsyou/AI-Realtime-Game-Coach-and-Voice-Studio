@@ -32,6 +32,8 @@ SCENES = (
     (1475, 17, (5, 4, 5, 3), 93, 93, 1890, 176, (8, 4, 15), 37, 0, 4, 0, ("end",)),
 )
 LENGTH = len(SCENES) * SCENE
+# What the player carries from a scene on. Invented items, priced in shop.DEMO.
+BAGS = {0: (), 1: (901,), 4: (901, 903), 9: (905, 906, 902)}
 
 
 def _player(name, champion, team, level, dead=0, score=(0, 0, 0), cs=0, role=""):
@@ -43,6 +45,12 @@ def _player(name, champion, team, level, dead=0, score=(0, 0, 0), cs=0, role="")
         "riotIdTagLine": TAG,
         "scores": {"kills": kills, "deaths": deaths, "assists": assists, "creepScore": cs, "wardScore": 0.0},
     }
+
+
+def _bag(index):
+    carried = BAGS[max(start for start in BAGS if start <= index)]
+    return [{"canUse": False, "consumable": False, "count": 1, "displayName": f"Item {number}", "itemID": number,
+             "price": 0, "rawDescription": "", "rawDisplayName": "", "slot": slot} for slot, number in enumerate(carried)]
 
 
 def _events(step):
@@ -69,9 +77,11 @@ def snapshot(step):
     dead = max(1, respawn - inside) if respawn else 0
     rest = max(0, team_kills - score[0])
     allies = [_player(ME, ALLIES[0], "ORDER", level, dead, score, cs, "MIDDLE")]
+    allies[0]["items"] = _bag(index)
     allies += [_player(champion, champion, "ORDER", level, 20 if i < dead_allies else 0,
                        (rest if i == 0 else 0, 0, 0)) for i, champion in enumerate(ALLIES[1:])]
-    enemies = [_player(champion, champion, "CHAOS", level, 20 if i < dead_enemies else 0)
+    enemies = [_player(champion, champion, "CHAOS", level, 20 if i < dead_enemies else 0,
+                       (score[1] + index if i == 0 else 0, 0, 0))
                for i, champion in enumerate(ENEMIES)]
     return {
         "activePlayer": {

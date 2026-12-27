@@ -28,6 +28,8 @@ It says one short sentence when it matters, then helps you practise one habit in
 | When | What you get |
 | --- | --- |
 | **During a match** | Spoken cues at key moments: "They are 3 players down. This is a window." The screen adds two options and leaves the choice to you |
+| **When you shop** | What your gold buys from the items **you** chose, and how much is missing for the next one |
+| **When you want more detail** | A longer written note at key moments. It is shown, never read aloud, and you can hold it or go back |
 | **After a match** | An automatic review built from your own numbers. It ends with **one** habit for next time |
 | **When the next match starts** | A reminder of that habit, and afterwards a comparison: did the number improve? |
 | **Any time** | A voice studio: record a line in two versions, compare them, download the WAV |
@@ -115,6 +117,7 @@ An early project, maintained by one person with AI assistance.
 | --- | --- |
 | Reading a match | Riot's published sample data and the built-in simulator. **Reports from real matches are very welcome** |
 | Cues, reviews, habits | Automated tests on Linux and Windows |
+| What your gold buys, detailed notes | Riot's item list 16.24.1, the simulator and automated tests. Not yet a real match |
 | Windows voices, packaged program | Automated build and start-up test on Windows |
 | Character voice engine | Optional. Needs an NVIDIA GPU and a separate download |
 | Prepare a voice | Tried on one Windows PC with an RTX 4090 and on Linux without a graphics card. Optional download |

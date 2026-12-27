@@ -3,6 +3,11 @@
 const WORDS = {
 zh: {
   title:"AI娘 · AI 实时游戏教练和角色配音工作台", brand:"AI娘 · 实时教练", brandSub:"英雄联盟（LOL）· 本机运行",
+  shopNow:"手上的钱够买什么", shopDead:"下次阵亡时能买什么", shopEdit:"选想出的装备", shopClose:"收起", shopLeft:"买完还剩 {g} 金。", shopLack:"离「{n}」还差 {g} 金。", shopFull:"金币够买「{n}」了，但背包没有空位。", shopDone:"想出的装备都有了。",
+  shopNoList:"先下载一次装备价格，再选想出的装备。之后这里会按手上的金币，算出能买哪几件、还差多少。", shopNoGoal:"选好想出的装备，这里会按手上的金币，算出能买哪几件、还差多少。", shopNoMode:"这个模式的装备价格还不支持。",
+  goalHint:"按想买的先后加，最多 6 件。每个英雄分开记，点一下就移除。出什么由你决定，教练只算钱。", goalAdd:"添加一件装备…", goalRemove:"移除 {n}", priceGet:"下载装备价格", priceUpdate:"更新装备价格", priceBusy:"正在下载…", priceDone:"装备价格已更新到 {v}", priceNote:"来自 Riot 官方的 Data Dragon，约 1.4 MB。只在你点按钮时下载。", priceHave:"现在是 {v} 版本，游戏更新后再点一次。",
+  notesTitle:"详细笔记", notePrev:"‹ 上一篇", noteNext:"下一篇 ›", noteHold:"停住慢慢看", noteLatest:"回到最新", noteLater:"后面又写了 {n} 篇，点「回到最新」查看。", noteEmpty:"阵亡、到 6 / 11 / 16 级、拿下大型目标时，会在这里写一篇详细的。只显示，不朗读。", noteOff:"详细笔记已关闭。", noteAi:"本地 AI 补充", notesOn:"写详细笔记", notesAi:"让本地 AI 再补一段（写得慢，不影响播报）",
+  booksTitle:"详细笔记记录", bookCount:"{n} 篇", booksClear:"清空笔记", booksAsk:"清空这个浏览器里的详细笔记？",
   tabLive:"实时教练", tabReview:"赛后复盘", tabVoice:"角色配音", guide:"新手指南",
   srcDemo:"模拟对局", srcLol:"我的 LOL 对局", srcFeed:"自定义数据", srcBridge:"本机副屏",
   on:"开启播报", off:"关闭播报", copy:"送到配音台", ask:"问本地 AI", pause:"暂停演示", resume:"继续演示", next:"下一幕", openOld:"打开原副屏 ↗",
@@ -49,6 +54,11 @@ zh: {
 },
 en: {
   title:"AI Realtime Game Coach & Voice Studio", brand:"Realtime Game Coach", brandSub:"League of Legends · runs on your PC",
+  shopNow:"What your gold buys", shopDead:"What you can buy when you next die", shopEdit:"Choose items", shopClose:"Close", shopLeft:"{g} gold left after that.", shopLack:"{g} more gold for {n}.", shopFull:"You can afford {n}, but your bag is full.", shopDone:"You have every item on your list.",
+  shopNoList:"Download the item prices once, then choose the items you want. This line then shows what your gold buys and how much is missing.", shopNoGoal:"Choose the items you want. This line then shows what your gold buys and how much is missing.", shopNoMode:"Item prices for this mode are not supported yet.",
+  goalHint:"Add up to 6 items in the order you want them. Each champion has its own list. Click an item to remove it. What to build is your choice, the coach only does the sums.", goalAdd:"Add an item…", goalRemove:"Remove {n}", priceGet:"Download item prices", priceUpdate:"Update item prices", priceBusy:"Downloading…", priceDone:"Item prices are now {v}", priceNote:"From Riot's official Data Dragon, about 1.4 MB. Downloaded only when you press the button.", priceHave:"You have version {v}. Press again after a game update.",
+  notesTitle:"Detailed notes", notePrev:"‹ Previous", noteNext:"Next ›", noteHold:"Hold this one", noteLatest:"Back to latest", noteLater:"Newer notes: {n}. Press “Back to latest” to see them.", noteEmpty:"When you die, reach level 6 / 11 / 16 or a large objective falls, a longer note appears here. It is never read aloud.", noteOff:"Detailed notes are off.", noteAi:"Added by the local AI", notesOn:"Write detailed notes", notesAi:"Let the local AI add its own part (slow, never delays the voice)",
+  booksTitle:"Saved notes", bookCount:"{n} notes", booksClear:"Clear notes", booksAsk:"Clear the detailed notes stored in this browser?",
   tabLive:"Live", tabReview:"Review", tabVoice:"Voice studio", guide:"Guide",
   srcDemo:"Simulated match", srcLol:"My LoL match", srcFeed:"Custom feed", srcBridge:"Companion",
   on:"Turn voice on", off:"Turn voice off", copy:"Send to voice studio", ask:"Ask local AI", pause:"Pause demo", resume:"Resume demo", next:"Next scene", openOld:"Open companion ↗",

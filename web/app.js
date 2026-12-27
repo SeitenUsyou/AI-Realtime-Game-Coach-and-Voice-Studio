@@ -128,7 +128,7 @@ function display(x) {
     $("board").querySelector("dl").hidden=!x.kda; $("board").querySelector(".sides").hidden=!x.alive;
   }
   if(mode==="lol") $("liveNote").textContent=T("lolNote")+(x.verified===false?" "+T("certNote"):"");
-  record(x);
+  record(x); window.beside?.show(x);
   if(x.ended) finished(x.ended).catch(err=>note(err.message));
   if(autoplay && x.announce && !(mode==="demo"&&paused)) speakLive(x).catch(err=>{autoplay=false;autoLabel();note(err.message);});
 }
@@ -136,7 +136,7 @@ async function tick(ai=false) {
   if (running || !statusInfo || (tab!=="live" && !(autoplay&&mode==="lol") && mode!=="lol")) return;
   const rev=revision; running=true; $("ask").disabled=true;
   try {
-    const x=await api("live",{mode,step,keys,ai,habit:load("habit",null)?.key,pace:$("pace").value});
+    const x=await api("live",{mode,step,keys,ai,habit:load("habit",null)?.key,pace:$("pace").value,...window.beside?.ask()});
     if(rev!==revision) return;
     display(x);
     if(ai && mode==="demo") {paused=true;$("pause").textContent=T("resume");}
@@ -170,6 +170,7 @@ function restart() {
   $("pause").hidden=$("advance").hidden=!demo; $("pause").textContent=T("pause");
   $("external").hidden=!bridge; $("auto").hidden=bridge; $("ask").hidden=bridge || !statusInfo.model;
   $("liveNote").textContent=T(mode+"Note"); $("history").replaceChildren(node("p",T("logEmpty"),"muted"));
+  window.beside?.reset().catch(err=>note(err.message));
   updateVoice(); tick();
 }
 bind("openVoice",()=>go("voice"));
