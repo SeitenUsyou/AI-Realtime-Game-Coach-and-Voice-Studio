@@ -163,6 +163,8 @@ def parse(document):
     raw_name = str(me.get("rawChampionName") or "").rsplit("_", 1)[-1]
     ranks = {slot: int(_num((abilities.get(slot) or {}).get("abilityLevel"))) for slot in "QWER"}
     level = int(_num(active.get("level"), 1)) or 1
+    items = [dict(id=int(_num(i.get("itemID"))), slot=int(_num(i.get("slot"))), count=int(_num(i.get("count"), 1)))
+             for i in me.get("items") or [] if isinstance(i, dict) and _num(i.get("itemID")) > 0]
     full = _num(stats.get("maxHealth"))
     allies = [p for p in players if p.get("team") == team]
     enemies = [p for p in players if p.get("team") != team]
@@ -178,4 +180,5 @@ def parse(document):
         dead=bool(me.get("isDead")), respawn=max(0, round(_num(me.get("respawnTimer")))) if me.get("isDead") else 0,
         allies=[sum(not p.get("isDead") for p in allies), len(allies)],
         enemies=[sum(not p.get("isDead") for p in enemies), len(enemies)],
-        shop_when_dead=mode in NO_RECALL, events=events)
+        enemy_kills=sum(int(_num((p.get("scores") or {}).get("kills"))) for p in enemies),
+        items=items, map=int(_num(game.get("mapNumber"))), shop_when_dead=mode in NO_RECALL, events=events)

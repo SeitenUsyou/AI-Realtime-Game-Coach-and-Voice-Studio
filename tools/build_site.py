@@ -18,12 +18,15 @@ ABOUT = ('<meta name="description" content="A free, open-source voice coach for 
 def record():
     out = dict(status=dict(web=True, version=__version__, keys=live.DEFAULT_KEYS, winVoices={}, voices=[], bridge=False, connected=False,
                            engine=False, feed=False, model=None, windows=False, banner=False, habits={}, coaches=["neko", "sweet", "calm"]),
-               frames={}, starts={}, reviews={}, samples={})
+               frames={}, starts={}, reviews={}, samples={}, books={})
     for lang in ("zh", "en"):
         app = Studio(ROOT)
         ask = lambda name, **body: app.api(name, dict(body, lang=lang))
         out["status"]["habits"][lang] = {key: cues.habit(key, lang) for key in cues.HABITS}
         out["frames"][lang] = [ask("live", mode="demo", step=step) for step in range(sim.LENGTH)]
+        out["books"][lang] = out["frames"][lang][-1]["book"]["notes"]
+        for frame in out["frames"][lang]:
+            frame["rev"] = frame.pop("book")["rev"]
         out["starts"][lang] = {key: dict(zip(("line", "why"), cues.say("start_habit", lang, habit=cues.habit(key, lang)))) for key in cues.HABITS}
         out["samples"][lang] = ask("sample")
         out["reviews"][lang] = [ask("review", match=m) for m in (out["frames"][lang][-1]["ended"], out["samples"][lang])]

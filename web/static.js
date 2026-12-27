@@ -9,13 +9,15 @@
     return clip ? fetch(`voice/${voice}-${clip}.mp3`, {signal}) : null;
   };
   window.staticApi = async (name, body) => {
-    const {status, frames, starts, samples, reviews} = await data, lang = body.lang === "en" ? "en" : "zh";
+    const {status, frames, starts, samples, reviews, books} = await data, lang = body.lang === "en" ? "en" : "zh";
     if (name === "status") return {...status, habits: status.habits[lang]};
     if (name === "live") {
       const frame = {...frames[lang][body.step % frames[lang].length]};
       if (frame.key === "start" && body.habit) Object.assign(frame, starts[lang][body.habit]);
       frame.announce = frame.id > 0 && frame.id !== last;
       if (frame.id) last = frame.id;
+      const match = "demo" + Math.floor(body.step / frames[lang].length), seen = body.match === match ? body.since : 0;
+      frame.book = {match, rev: frame.rev, notes: books[lang].filter(n => n.rev > seen && n.rev <= frame.rev)};
       return frame;
     }
     if (name === "sample") return samples[lang];

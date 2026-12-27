@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session" content="SESSION_TOKEN">
-<title>AI娘 · AI Realtime Game Coach</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="app.css"><!--STATIC--><script defer src="words.js"></script><script defer src="app.js"></script><script defer src="prep.js"></script></head>
+<title>AI娘 · AI Realtime Game Coach</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="app.css"><!--STATIC--><script defer src="words.js"></script><script defer src="app.js"></script><script defer src="prep.js"></script><script defer src="notes.js"></script></head>
 <body>
 <header><div class="bar wrap"><img src="mark.svg" width="42" height="42" alt=""><div class="brand"><b data-t="brand"></b><small data-t="brandSub"></small></div>
 <nav><button data-tab="live" class="on" data-t="tabLive"></button><button data-tab="review" data-t="tabReview"></button><button data-tab="voice" data-t="tabVoice"></button></nav>
@@ -18,9 +18,17 @@
 <dl><div><dt data-t="kda"></dt><dd id="kda"></dd></div><div><dt data-t="kp"></dt><dd id="kp"></dd></div><div><dt data-t="gold"></dt><dd id="gold"></dd></div><div><dt data-t="cs"></dt><dd id="cs"></dd></div></dl>
 <div class="sides"><div><span data-t="us"></span><span id="usPips"></span></div><div><span data-t="them"></span><span id="themPips"></span></div></div></div>
 </div>
+<article id="shop" class="wide" hidden><div class="head"><h2 id="shopTitle"></h2><button id="shopEdit" class="link"></button></div><div id="shopLine"></div>
+<div id="shopPlan" hidden><p class="muted" data-t="goalHint"></p><div id="goals" class="tools"></div>
+<div class="tools"><select id="goalAdd"></select><button id="priceGet"></button></div><p id="priceNote" class="muted"></p></div></article>
 <p id="liveNote" class="muted"></p>
 <div class="grid">
-<article><h2 data-t="log"></h2><div id="history"></div></article>
+<div class="stack">
+<article id="notesCard"><div class="head"><h2 data-t="notesTitle"></h2><span id="noteWhen" class="tag"></span></div>
+<div id="noteText"></div><p id="noteLater" class="banner" hidden></p>
+<div class="tools"><button id="notePrev" data-t="notePrev"></button><button id="noteNext" data-t="noteNext"></button><button id="noteHold"></button></div>
+<label class="check"><input type="checkbox" id="notesOn"><span data-t="notesOn"></span></label><label class="check" id="notesAiLine" hidden><input type="checkbox" id="notesAi"><span data-t="notesAi"></span></label></article>
+<article><h2 data-t="log"></h2><div id="history"></div></article></div>
 <div class="stack">
 <article class="habit"><h2 data-t="habit"></h2><p id="habitText"></p><div id="habitDots"></div>
 <label><span data-t="habitPick"></span><select id="habitSelect"></select></label></article>
@@ -47,6 +55,7 @@
 <p id="progressLine" class="banner" hidden></p><div id="report"></div>
 <div class="tools"><button id="setHabit" class="primary" data-t="habitSet"></button><button id="copyReview" data-t="copy"></button><button id="download" data-t="save"></button></div></article></div>
 <article class="wide"><div class="head"><h2 data-t="history"></h2><div id="historyTools" hidden><button id="exportAll" class="link" data-t="export"></button><button id="clearAll" class="link" data-t="clear"></button></div></div><div id="matches"></div></article>
+<article class="wide" id="booksCard" hidden><div class="head"><h2 data-t="booksTitle"></h2><div><button id="exportBooks" class="link" data-t="export"></button><button id="clearBooks" class="link" data-t="booksClear"></button></div></div><div id="books"></div></article>
 </section>
 <section id="voice" hidden>
 <div class="pageTitle"><h1 data-t="voiceTitle"></h1><p data-t="voiceSub"></p></div>

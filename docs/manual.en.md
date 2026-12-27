@@ -70,8 +70,21 @@ The simulated match takes the same path. Only the game is replaced, by a scripte
 - **Pause demo / Next scene** appear only in the simulated match.
 - **Ask local AI** appears only when Ollama is connected.
 
+**What your gold buys**
+
+Set the items you want here. Once a second the line adds up what your gold buys, the price of each piece, what is left and how much is missing for the next item.
+
+1. Press **Choose items**, then **Download item prices**. Prices come from Riot's official [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon), about 1.4 MB, and are downloaded only when you press the button.
+2. Add up to 6 items in the order you want them. Each champion has its own list, so you choose once. Click an item to remove it.
+3. Yellow means a finished item, grey a part of the next one. Parts you own count towards the price, and a full bag is pointed out.
+
+It only does the sums in your order and **never recommends a build**. In ARAM the title reads "What you can buy when you next die" while you are alive. Regular items on Summoner's Rift and the Howling Abyss are supported. Arena and event modes with a different item set are not. The simulated match uses invented items.
+
 **Below the card**
 
+- **Detailed notes**: the spoken line stays short, and this is where the rest goes. One note each time you die, reach level 6 / 11 / 16, a large objective or inhibitor falls, or the match ends, and at least every 5 minutes. Two notes are 75 seconds apart or more, 40 after a death. A note covers the state of the match, what changed since the last note, when you died and with how much gold, and two ways to go on. **It is shown, never read aloud**, and the voice does not wait for it.
+  - A new note replaces the old one. To finish reading, press **Hold this one**, or go back with **Previous / Next**. **Back to latest** follows the match again.
+  - Untick **Write detailed notes** to stop them.
 - **Coach log**: the last 6 cues with match time. Each can go to the voice studio.
 - **One habit this game**: the current goal. Change it or switch it off. The small numbers are your recent matches.
 - **Coach voice**: choose who speaks.
@@ -168,6 +181,7 @@ The next match starts with this reminder. Afterwards the review shows the compar
 - **Practise this next** sets the goal, also for numbers you typed in.
 - **Save review** downloads `match-review.json`. "Import" reads it back.
 - **Local AI review** appears only when Ollama is connected.
+- **Saved notes**: the detailed notes of real matches, up to 20 matches, also after closing the page. Export or clear them separately.
 - **Recent matches** shows 12 and keeps up to 50. Click a row to open it again. "Export all" and "Clear" are next to the title.
 
 ## 7. The Voice studio
@@ -258,6 +272,7 @@ Optional. Install [Ollama](https://ollama.com), download a model, then start wit
 
 - **Ask local AI** sends only match time, level, health, gold, KDA, whether you are dead, how many players are alive and the mode.
 - **Local AI review** sends only the numbers in the review form.
+- **Let the local AI add its own part** sits under the detailed notes and can be switched off. The note from the rules appears first, and the model adds its part when it is done. It runs apart from the voice, so a slow model never delays a cue. It receives only the numbers in the note. Sentences about enemy cooldowns or win rates are removed.
 - If the match has changed a lot by the time the answer arrives, the answer is dropped.
 - Requests go to port 11434 on this computer. If you pick a cloud model in Ollama, Ollama decides what goes online.
 - Models make mistakes. The built-in rules always work, and the page shows where a text came from.
@@ -303,15 +318,17 @@ Optional. Install [Ollama](https://ollama.com), download a model, then start wit
 | Names of all players | In memory, only to tell the teams apart, then dropped | No |
 | Your level, health, KDA and so on | In memory. One summary remains after the match | No |
 | Up to 50 summaries, goal, settings | Your browser | Only if you export them |
+| Detailed notes, up to 20 matches | Your browser | Only if you export them |
+| Items you want, item prices | Your browser and `runtime/items.json` | No |
 | Recordings | The open page | Only if you download them |
 | Reference voices | Your own folder | No |
 | Audio and video given to "Prepare a voice" | The copy is deleted once read. The clips stay in `runtime/material` until the next file | No |
 
-The workbench accepts connections from this computer only. There are no accounts, no analytics and no update checks. It goes online only when you install the voice engine or the material tool, or download a model.
+The workbench accepts connections from this computer only. There are no accounts, no analytics and no update checks. It goes online only when you install the voice engine or the material tool, download a model or download item prices.
 
 ## 13. Riot's rules and account safety
 
-The program sends read requests to `https://127.0.0.1:2999` and nothing else. That is the [Live Client Data API](https://developer.riotgames.com/docs/lol) which League of Legends serves while a match is running.
+During a match the program sends read requests to `https://127.0.0.1:2999` and nothing else. That is the [Live Client Data API](https://developer.riotgames.com/docs/lol) which League of Legends serves while a match is running. Item prices come from Riot's public Data Dragon files. They are read when you press download, and nothing about your match is sent.
 
 **It never** reads memory, captures the screen, injects code, sends input, changes game files or reads client login data.
 
@@ -324,7 +341,8 @@ No third-party tool can promise that it will never lead to a penalty, so please 
 - League of Legends on Windows only. The source runs elsewhere but has not been tried with real matches there.
 - TFT, spectating and replays are not supported.
 - It does not know positions, so it gives no advice on movement or paths.
-- It does not know individual champions. Cues are the same for all of them.
+- It does not know individual champions. Cues are the same for all of them, and it does not recommend builds.
+- It does not capture the screen, so it cannot read augment cards.
 - Skill-point reminders are off for Aphelios, Elise, Jayce, Nidalee, Karma, Udyr and Hwei, whose ranks work differently.
 - It reads once a second, so very short moments can be missed.
 - "Prepare a voice" cannot separate two people who talk at once, and it keeps songs with lyrics.
