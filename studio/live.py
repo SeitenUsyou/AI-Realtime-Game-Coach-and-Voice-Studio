@@ -51,7 +51,10 @@ def still_current(before, after):
         return minutes * 60 + sec
     elapsed = seconds(after) - seconds(before)
     if "dead" in before:
-        return 0 <= elapsed <= 15 and before["dead"] == after["dead"] and abs(before["hp"] - after["hp"]) <= 20
+        return (0 <= elapsed < 8 and abs(before["hp"] - after["hp"]) <= 20
+                and (before["hp"] <= 30) == (after["hp"] <= 30)
+                and after["gold"] >= before["gold"] - 100
+                and all(before[k] == after[k] for k in ("dead", "level", "allies_alive", "enemies_alive")))
     return (0 <= elapsed <= 8 and abs(before["hp"] - after["hp"]) <= 8
             and (before["hp"] <= 30) == (after["hp"] <= 30)
             and (before["hp"] == 0) == (after["hp"] == 0)

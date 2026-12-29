@@ -4,8 +4,8 @@
 
 <h1 align="center">AI Realtime Game Coach &amp; Voice Studio</h1>
 
-<p align="center"><b>A voice coach for League of Legends that runs on your own PC.</b><br>
-It says one short sentence when it matters, then helps you practise one habit in the next game.</p>
+<p align="center"><b>One short cue in your headset. The reason on a second screen. One habit for the next match.</b><br>
+A free, open-source League of Legends coach for new and returning players. Runs locally on Windows in English and Chinese.</p>
 
 <p align="center">
 <a href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/actions/workflows/check.yml"><img src="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/actions/workflows/check.yml/badge.svg" alt="Tests"></a>
@@ -19,7 +19,11 @@ It says one short sentence when it matters, then helps you practise one habit in
 <a href="docs/start.en.md">Beginner guide</a> ·
 <a href="docs/manual.en.md">Full manual</a>
 </p>
-<p align="center">Turn the sound on: the browser version lets you hear three sample coach voices.</p>
+<p align="center">The browser demo uses a simulated match and three AI-generated sample voices. Download the Windows app to follow your own match.</p>
+
+After years of playing shooters, I came back to MOBAs for the first time in nearly a decade. I got flamed in my first game. What I wanted was a patient teammate who could give me one timely hint and explain it when I had a second to look. That was the idea behind this coach.
+
+Open **Audio output** to choose speech, bubbles, beeps or text only. Test your headset first, or pick a short alert if you prefer to hear more of the game. When you play, the coach checks the match again before speaking and drops a cue if its moment has passed.
 
 ![The coach following a simulated match](docs/demo.en.gif)
 
@@ -43,7 +47,8 @@ It says one short sentence when it matters, then helps you practise one habit in
 
 1. Download [AI-Game-Coach-Windows.zip](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach-Windows.zip) and extract everything.
 2. Double-click `01-打开工作台.cmd`. Your browser opens the workbench. Press **EN** at the top right if you want English.
-3. Press **Turn voice on** and listen to the simulated match. For real games choose **My LoL match**, then play as usual.
+3. Open **Audio output**, lower the volume, choose your output and press **Test chime**. Check which device you hear it on, then press **Close**.
+4. Press **Turn voice on** or **Turn alerts on** to try the simulated match. Text only works right away. When you are ready, switch to **My LoL match**.
 
 The program is not code-signed yet, so Windows may show a warning. Each release lists SHA-256 checksums.
 
@@ -77,14 +82,15 @@ flowchart LR
   F -- next match --> C
 ```
 
-The demo is not a video. A scripted match goes through the same code as a real one, so what you hear in the demo is what the rules would say in a game.
+The web demo uses scenes built from fictional match data. The Windows app applies the same rules to local live data. Rendering a voice or selecting an output can take time. The app checks the match, cue ID and relevant game state again before playback. A live League cue has at most eight seconds to start.
 
 ## Fair play and privacy
 
 - It reads only the [Live Client Data API](https://developer.riotgames.com/docs/lol) that League of Legends itself serves on your PC during a match.
 - **No memory reading, screen capture, code injection or simulated input.**
 - **Left out on purpose, following Riot's policy:** enemy ultimate and Flash timers, augment win rates, skill ratings, and revealing hidden players.
-- Player names are dropped as soon as the data arrives. Match summaries stay in your browser.
+- Player names are dropped as soon as the data arrives. Match summaries, playback volume and output selection stay in your browser.
+- The public build excludes private voices, character profiles and credentials. Use your own recordings or ones you have permission to use.
 
 Details: [where data goes](docs/manual.en.md#12-where-data-goes) and [Riot's rules](docs/manual.en.md#13-riots-rules-and-account-safety).
 
@@ -119,6 +125,7 @@ An early project, maintained by one person with AI assistance.
 | Cues, reviews, habits | Automated tests on Linux and Windows |
 | What your gold buys, detailed notes | Riot's item list 16.24.1, the simulator and automated tests. Not yet a real match |
 | Windows voices, packaged program | Automated build and start-up test on Windows |
+| Audio routing and cue timing | Simulated output changes, missing devices, delayed speech and match changes. Use **Test chime** to check your actual device |
 | Character voice engine | Optional. Needs an NVIDIA GPU and a separate download |
 | Prepare a voice | Tried on one Windows PC with an RTX 4090 and on Linux without a graphics card. Optional download |
 

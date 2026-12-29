@@ -14,19 +14,20 @@
 ## 2 Hear the coach without starting the game
 
 1. "Simulated match" is selected at the top left. The champion, health and score come from an invented match.
-2. Click **Turn voice on** and listen for half a minute. The large text is what the coach says. The line below gives the reason and two options.
+2. Open **Audio output**, lower the volume and select your headset. Click **Test chime**. If only the default is visible, check Windows audio settings or use **Choose device** when available. To limit sound to a headset, select it by name and test it first. The page does not need your microphone.
+   Choose **Speech** and close the panel. Click **Turn voice on**. For **Bubbles** or **Beeps**, click **Turn alerts on**. **Text only** works immediately. The large text is the cue, with a reason and two options below.
 3. **Next scene** jumps to the next situation. There are 15.
 
 ![Picture 1. The coach and its buttons on the left, the scoreboard on the right, and what your gold buys, the detailed notes, habit and voice below.](live.en.jpg)
 
-**No sound?** Check your headset and the browser tab first. If no English voice is listed under "Coach voice", press Win + I, open Time & language, then Speech, and add an English voice. Close the black window and open 01 again.
+**No sound?** Test the chime, check the volume and make sure the tab is audible. Test and turn playback on again after reconnecting a device or reloading the page. A missing selected output stops playback. Browser speech needs the system default. Use a Windows voice, a character reference or a short alert to pin a device. If no English voice is listed under "Coach voice", press Win + I, open Time & language, then Speech, and add an English voice. Close the black window and open 01 again.
 
 ## 3 Connect your own match
 
 1. Click **My LoL match**. The card says "Waiting for a match".
 2. Start League of Legends and enter any match. **Try Practice Tool first**, it affects nobody else.
 3. A few seconds after loading, the card shows "In game" with your champion.
-4. Click **Turn voice on** and return to the game. If the coach talks too much, set "How often" to "Less".
+4. Click **Turn voice on** or **Turn alerts on** and return to the game. If the coach talks too much, set "How often" to "Less".
 5. Next time it waits for your match by itself.
 6. To see what your gold buys, press **Choose items**, then **Download item prices**, and add a few items in the order you want them. You do this once per champion.
 7. For more detail, read the **Detailed notes** below the card. They are never read aloud. Press **Hold this one** if you need more time, or read them after the match at the bottom of the Review page.
@@ -47,7 +48,7 @@ You can also fill in the form by hand. Kill participation is your kills plus ass
 
 1. Click **Send to voice studio** on any cue, or type your own line.
 2. Choose a voice, then **Render and play**. Switch the take to B, change the speed and render again.
-3. Play both and download the better WAV. Refreshing the page removes takes.
+3. Click **Replay** on both and download the better WAV. Refreshing the page removes takes.
 
 ![Picture 3. Voice and speed on the right, the line on the left, takes A and B below.](voice.en.jpg)
 

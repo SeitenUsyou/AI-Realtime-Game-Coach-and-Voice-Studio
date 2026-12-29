@@ -1,8 +1,9 @@
 """Where a match comes from: the local game, or the scripted demo. Both use the same tracker."""
+import secrets
 import threading
 import time
 
-from . import cues, lol, sim
+from . import cues, live, lol, sim
 from .tracker import PACES, Tracker, render
 
 SHOW = 26     # Seconds a cue stays on screen before the quiet line returns
@@ -48,6 +49,47 @@ class Live:
         self.tracker, self.phase, self.verified = Tracker(), "waiting", None
         self.habit, self.pace, self.asked, self.spoken = None, "normal", 0.0, 0
         self.ended, self.misses, self.closed, self.stamp = None, 0, True, 0.0
+        self.received = self.reply = None
+
+    def _fresh(self):
+        return (self.phase == "playing" and self.received is not None
+                and 0 <= time.monotonic() - self.received < 3)
+
+    def _remaining(self):
+        if not self._fresh() or not self.tracker.cue:
+            return 0
+        return max(0, min(SPEAK, SPEAK - (time.monotonic() - self.stamp)))
+
+    def _same(self, view):
+        if not self._fresh() or self.tracker.match != view.get("match_id"):
+            return False
+        cue, state = self.tracker.cue, self.tracker.last
+        number = cue["id"] if visible(cue, state) else 0
+        return number == view.get("id") and view.get("dead") is state["dead"]
+
+    def offer_reply(self, out, frame, began):
+        """Keep one short-lived AI reply tied to the snapshot it answered."""
+        with self.lock:
+            left = SPEAK - (time.monotonic() - began)
+            if left <= 0 or not self._same(out) or not live.still_current(frame, snapshot(self.tracker.last)):
+                raise ValueError("局面已经变化，本次 AI 回复已丢弃")
+            token = secrets.token_hex(12)
+            self.reply = token, began, frame, out["match_id"], out["id"]
+            out.update(speak_for=left, ai_ticket=token)
+
+    def can_start(self, view):
+        """Read-only pre-playback check. Never consume the next cue."""
+        with self.lock:
+            if not self._same(view):
+                return False
+            if view.get("key") != "ai":
+                return bool(view["id"] and self.tracker.cue["key"] == view.get("key") and self._remaining() > 0)
+            if not self.reply:
+                return False
+            token, began, frame, match, number = self.reply
+            return (token == view.get("ai_ticket") and 0 <= time.monotonic() - began < SPEAK
+                    and (match, number) == (view["match_id"], view["id"])
+                    and live.still_current(frame, snapshot(self.tracker.last)))
 
     def view(self, lang, habit=None, pace="normal"):
         with self.lock:
@@ -62,9 +104,11 @@ class Live:
             else:
                 cue = self.tracker.cue
                 new = bool(cue) and cue["id"] != self.spoken
-                late = time.monotonic() - self.stamp > SPEAK
-                out = dict(picture(self.tracker, lang), announce=new and not late)
-                if cue:
+                out = picture(self.tracker, lang)
+                remaining = self._remaining() if out["id"] else 0
+                out.update(match_id=self.tracker.match, speak_for=remaining, fresh=self._fresh(),
+                           announce=new and remaining > 0)
+                if cue and self._fresh():
                     self.spoken = cue["id"]
             return dict(out, phase=self.phase, verified=self.verified, ended=self.ended)
 
@@ -81,6 +125,7 @@ class Live:
             state = lol.parse(document)
         except lol.NoGame:
             with self.lock:
+                self.received = None
                 self.misses += 1
                 if self.phase == "watching" or self.misses >= 5:
                     self._finish()
@@ -88,11 +133,15 @@ class Live:
             return
         except lol.NotPlaying:
             with self.lock:
+                self.received = None
                 self.phase = "watching"
             return
         except (AttributeError, KeyError, TypeError, ValueError):
-            return  # One malformed frame. Keep the last picture and try again.
+            with self.lock:
+                self.received = None  # Keep the scoreboard, suspend speech.
+            return
         with self.lock:
+            self.received = time.monotonic()
             self.misses, self.verified = 0, verified
             before, clock = self.tracker.cue_id, self.tracker.last["t"] if self.tracker.last else None
             if clock is not None and (state["t"] < clock - 30 or state["champ"] != self.tracker.last["champ"]):
@@ -120,10 +169,14 @@ class Live:
             self.tracker.cue_id = count
 
 
+def visible(cue, state):
+    return cue and (state["t"] - cue["t"] <= SHOW or cue["key"] == "end")
+
+
 def picture(tracker, lang):
     """The current situation as the page shows it."""
     s, cue = tracker.last, tracker.cue
-    if cue and (s["t"] - cue["t"] <= SHOW or cue["key"] == "end"):
+    if visible(cue, s):
         line, why, tone = render(cue, lang)
         key, number = cue["key"], cue["id"]
     else:
@@ -135,12 +188,18 @@ def picture(tracker, lang):
                 kp=min(100, share), alive=[s["allies"], s["enemies"]], dead=s["dead"], respawn=s["respawn"])
 
 
-def brief(source):
+def brief(source, expected=None):
     """Only these fields ever reach an optional local model."""
     with source.lock:
+        if expected is not None and not source._same(expected):
+            raise ValueError("局面已经变化，本次 AI 回复已丢弃")
         s = source.tracker.last
         if s is None:
             raise ValueError("当前没有对局")
-        return dict(clock=s["clock"], level=s["level"], hp=s["hp"] or 0, gold=s["gold"], dead=s["dead"],
-                    kda=f"{s['k']}/{s['d']}/{s['a']}", allies_alive=s["allies"][0], enemies_alive=s["enemies"][0],
-                    mode=s["mode"])
+        return snapshot(s)
+
+
+def snapshot(s):
+    return dict(clock=s["clock"], level=s["level"], hp=s["hp"] or 0, gold=s["gold"], dead=s["dead"],
+                kda=f"{s['k']}/{s['d']}/{s['a']}", allies_alive=s["allies"][0], enemies_alive=s["enemies"][0],
+                mode=s["mode"])

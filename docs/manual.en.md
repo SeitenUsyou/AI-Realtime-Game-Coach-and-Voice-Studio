@@ -65,7 +65,10 @@ The simulated match takes the same path. Only the game is replaced, by a scripte
 - **Large text** is what the coach says now. **The line below** gives the reason and two options. A cue stays for about 26 seconds, then the quiet line returns.
 - The coloured edge shows the tone. Orange is danger, yellow is a chance or praise, green is normal.
 - **The scoreboard** shows your champion, level, health, KDA, kill participation, gold, minions and how many players are alive on each side.
-- **Turn voice on / off** controls speech. It is off by default.
+- **Audio output** offers Speech, Bubbles, Beeps or Text only. Speech plays without a chime. The other three modes skip live synthesis. If you started a separate voice engine, close it separately to free its resources.
+- Press **Choose device** or select a named output in the list. Lower the volume and click **Test chime**. Available outputs depend on browser support and permission. If the chosen device disappears or cannot be verified, playback stops. Refresh the list and test it again. Only **Follow system default** follows changes to the default output.
+- **Playback volume** starts at 75% and affects live cues, takes and material previews on this page. Zero stops playback. The system volume and downloaded files stay unchanged. With the Companion source, change live audio in the companion itself.
+- **Turn voice on** or **Turn alerts on** enables sound. Enable it again after a reload, mode change or output switch. Text only hides the switch. In My LoL match, the coach has at most eight seconds to start a cue, even when the text is still visible. It checks the match and key conditions again after synthesis and drops outdated cues.
 - **Send to voice studio** takes the line to the voice page so you can record it.
 - **Pause demo / Next scene** appear only in the simulated match.
 - **Ask local AI** appears only when Ollama is connected.
@@ -194,7 +197,7 @@ Record one line two ways, listen, keep the better one. Up to 600 characters in E
 | --- | --- | --- | --- |
 | Windows voices | Speed | Yes | Windows 10 / 11 with a voice for that language |
 | Character references | Speed, mood, emotion strength, seed | Yes | NVIDIA GPU and the optional engine, section 8 |
-| Browser voices | Speed | No, preview only | Nothing |
+| Browser voices | Speed | No, preview only | A local browser voice for that language and the system default output |
 
 **Controls**
 
@@ -205,7 +208,7 @@ Record one line two ways, listen, keep the better one. Up to 600 characters in E
 - **Seed**: the same number makes similar takes easier to repeat. Leave it empty for a random one.
 - **Take A / B** decides where the next recording goes. The other one is kept.
 - **Show reading** previews how Chinese text will be read, including scores, percentages and characters with several readings. The line itself does not change.
-- **Load settings** restores the voice and speed of a finished take.
+- **Replay** plays a take on the selected device. **Load settings** restores the voice and speed of that take.
 - Shortcuts: `Ctrl + Enter` renders, `Esc` stops.
 
 Takes live in the open page. **Refreshing removes them**, so download the ones you like.
@@ -318,6 +321,7 @@ Optional. Install [Ollama](https://ollama.com), download a model, then start wit
 | Names of all players | In memory, only to tell the teams apart, then dropped | No |
 | Your level, health, KDA and so on | In memory. One summary remains after the match | No |
 | Up to 50 summaries, goal, settings | Your browser | Only if you export them |
+| Alert mode, volume and browser output ID | Local storage in this browser | No. Selecting an output requires no microphone access |
 | Detailed notes, up to 20 matches | Your browser | Only if you export them |
 | Items you want, item prices | Your browser and `runtime/items.json` | No |
 | Recordings | The open page | Only if you download them |
@@ -354,7 +358,7 @@ No third-party tool can promise that it will never lead to a penalty, so please 
 
 **"The game's local certificate was not recognised"**: data still comes from this computer only and you can continue. Please tell us your game version.
 
-**No sound**: check that the voice is turned on, then try a line in the voice studio. If a language is missing, install a Windows voice for it.
+**No sound?** Test the chime under Audio output, check the volume, mode and device, then turn sound on again. Try a line in the voice studio. If a language is missing, install a Windows voice for it.
 
 **Too chatty or too quiet**: change "How often".
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0
+
+**Choose what you hear and where you hear it.**
+
+- Open **Audio output** in the live coach or Voice studio. Use speech, bubbles, beeps or text only. Alerts and text skip live speech synthesis.
+- Set the workbench volume, test a chime and choose an output where the browser supports it. A missing selected device stops playback. Speech from the browser needs the system default.
+- Live League cues expire after eight seconds at most. The workbench checks the match again before playing. Switching sources or losing a relevant condition cancels old audio.
+- Both takes and material previews use the same output. Replaying at a lower volume leaves the downloaded file unchanged.
+
+**0.5.0 中文说明**
+
+- 在实时教练或配音台打开「声音与设备」，可选语音、泡泡音、哔哔音或仅文字。提示音和仅文字模式会跳过实时语音合成。
+- 单独调工作台音量，试听并指定浏览器允许使用的输出设备。指定设备失联时暂停出声。浏览器朗读只能使用系统默认出口。
+- 实战播报的开口期限最长 8 秒。播放前再次核对对局，切换来源或关键条件失效会取消旧提示。
+- A/B 录音重播、素材试听也共用所选输出。调低试听音量不改变下载的文件。
+
 ## 0.4.0
 
 **What your gold buys, and detailed notes.** Two panels beside the spoken cue. The voice works as before and never waits for them.
