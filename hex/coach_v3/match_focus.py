@@ -144,7 +144,14 @@ LANE_TIPS={
 
 def hero_name(data,player):
     ch=data.champs.get(player["id"],{})
-    return {"Blitzcrank":"机器人","Malphite":"石头人","MissFortune":"女枪","Vladimir":"吸血鬼","Orianna":"发条","Chogath":"大虫子","MonkeyKing":"猴子","Nautilus":"泰坦","JarvanIV":"皇子"}.get(player["id"]) or ch.get("t") or ch.get("n") or "该英雄"
+    return {"Fizz":"小鱼人","Blitzcrank":"机器人","Malphite":"石头人","MissFortune":"女枪","Vladimir":"吸血鬼","Orianna":"发条","Chogath":"大虫子","MonkeyKing":"猴子","Nautilus":"泰坦","JarvanIV":"皇子"}.get(player["id"]) or ch.get("t") or ch.get("n") or "该英雄"
+
+def level_notice(data,player,lead=0):
+    name=hero_name(data,player)
+    if lead>0:
+        gap=("零","一","两","三","四","五","六","七","八","九","十")
+        return name+"比你高"+(gap[lead] if lead<len(gap) else str(lead))+"级。"
+    return name+("六级了" if player.get("level")==6 else "过六级了")+"，防大招。"
 
 def tag(data,cid):
     tags=data.champs.get(cid,{}).get("tags",[])
@@ -312,6 +319,7 @@ class Planner:
         self.pending=None
         self.drill=None
         self.last_drill={}
+        self.six_notice=-100.
         self.board={}
         self.since=None
         self.loaded_at=-100.
@@ -351,7 +359,7 @@ class Planner:
             ult=next((row for row in kit(self.data,r["id"]) if row["slot"]=="R"),None)
             if ult:
                 self.pending=dict(id=r["id"],champ=r["name"],kind="six",at=t,
-                    text=r["name"]+("到六级了" if r["level"]==6 else "过六级了")+"，防大招"+ult["name"]+"，"+ult["how"]+"。")
+                    text=level_notice(self.data,r))
         options=[dict(id=p["id"],name=hero_name(self.data,p),choices=kit(self.data,p["id"]),
                       marked=list(pins.get(p["id"],[]))) for p in enemies]
         self.board=dict(session=self.token,partner=partner,partners=ordered,risks=risks,form=categories,choices=options,
