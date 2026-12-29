@@ -27,7 +27,7 @@ class PublicTemplates(TestCase):
     def test_windows_checkout_retains_the_verified_templates(self):
         import role_cards
         with tempfile.TemporaryDirectory() as folder:
-            dest = Path(folder)
+            dest = Path(folder).resolve()
             for actor, (filename, _, _) in role_cards.FILES.items():
                 verified = role_cards.card(actor, game=True)
                 data = (role_cards.ROOT / filename).read_bytes().replace(b"\r\n", b"\n")
