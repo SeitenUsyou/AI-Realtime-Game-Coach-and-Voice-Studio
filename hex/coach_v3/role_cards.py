@@ -40,7 +40,9 @@ def card(actor,*,game=False):
     try:
         if ROOT.is_symlink() or path.is_symlink() or path.resolve().parent != ROOT or path.stat().st_size > 10000:
             raise ValueError()
-        raw = path.read_bytes()
+        # Git on Windows can check out the same text as CRLF. Hash and use
+        # the same LF representation, without relaxing any other byte.
+        raw = path.read_bytes().replace(b"\r\n", b"\n")
         if hashlib.sha256(raw).hexdigest() != expected:
             raise ValueError()
         body = raw.decode("utf8").strip()

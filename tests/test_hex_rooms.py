@@ -23,6 +23,23 @@ def data(new=False,room="match"):
                 confirmed=True,room=room,target="" if new else TARGET)
 
 
+class PublicTemplates(TestCase):
+    def test_windows_checkout_retains_the_verified_templates(self):
+        import role_cards
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder)
+            for actor, (filename, _, _) in role_cards.FILES.items():
+                verified = role_cards.card(actor, game=True)
+                data = (role_cards.ROOT / filename).read_bytes().replace(b"\r\n", b"\n")
+                path = dest / filename
+                path.write_bytes(data.replace(b"\n", b"\r\n"))
+                with patch.object(role_cards, "ROOT", dest):
+                    self.assertEqual(verified, role_cards.card(actor, game=True))
+                    path.write_bytes(data + b"modified")
+                    with self.assertRaises(link.RelayError):
+                        role_cards.card(actor, game=True)
+
+
 class CodexRooms(TestCase):
     def enterContext(self, ctx):
         # Support Python 3.10 as well.
