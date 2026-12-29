@@ -44,6 +44,12 @@ class SetupTests(unittest.TestCase):
                 self.assertEqual(english.count('src="data:image/jpeg;base64,'), 4)
                 self.assertEqual(html.count('src="data:image/jpeg;base64,'), 4)
                 self.assertNotIn('href="/guide.css"', html)
+                for body, notice in ((html, "游戏窗口的原分辨率截图"), (english, "native resolution")):
+                    self.assertIn(notice, body)
+                    self.assertIn("01-启动海斗", body)
+                    self.assertIn("05-打开工作台", body)
+                self.assertEqual(kit.TASKS["01-启动海斗.cmd"], "--hex")
+                self.assertEqual(kit.TASKS["05-打开工作台.cmd"], "--studio")
                 for name, action in kit.TASKS.items():
                     buf = bag.read(kit.BASE + name)
                     self.assertIn(action.encode("ascii"), buf)

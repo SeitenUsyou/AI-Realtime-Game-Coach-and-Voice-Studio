@@ -33,7 +33,7 @@ if errorlevel 1 (
   ollama.exe pull qwen2.5:3b || (pause & exit /b 1)
 )
 """
-TASKS = {"01-打开工作台.cmd": "", "02-安装角色引擎.cmd": "--install-voice",
+TASKS = {"01-启动海斗.cmd": "--hex", "05-打开工作台.cmd": "--studio", "02-安装角色引擎.cmd": "--install-voice",
          "03-启动角色引擎.cmd": "--start-voice", "04-本地AI工作台.cmd": "--model qwen2.5:3b"}
 
 

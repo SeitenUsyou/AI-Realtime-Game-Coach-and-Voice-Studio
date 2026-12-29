@@ -1,0 +1,8 @@
+# Headless Windows client and optional audio adapters. No local ML runtime is installed.
+fastapi>=0.115,<1
+uvicorn>=0.32,<1
+pydantic>=2.10,<3
+requests>=2.32.4,<3
+Pillow>=11.3,<14
+numpy>=2.1,<3
+soundfile>=0.13.1,<1

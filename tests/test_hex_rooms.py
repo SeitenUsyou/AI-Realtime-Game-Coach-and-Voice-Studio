@@ -1,0 +1,140 @@
+"""Only synthetic local targets. No account, CLI, user transcript, microphone or game."""
+from unittest import TestCase
+from unittest.mock import Mock, patch
+import tempfile
+import sys
+from pathlib import Path
+from contextlib import ExitStack
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hex" / "coach_v3"))
+import conversation_link as link
+
+cli=link.gpt_cli
+TARGET="00000000-1234-4000-8000-000000000022"
+OTHER="00000000-1234-4000-8000-000000000023"
+def yes():return True
+
+def idle(target=TARGET,status="idle"):
+    return dict(thread=dict(id=target,status=dict(type=status),ephemeral=False,modelProvider="openai"),
+                modelProvider="openai",approvalPolicy="never",sandbox=dict(type="readOnly",networkAccess=False))
+
+def data(new=False,room="match"):
+    return dict(action="new-codex" if new else "check-codex",provider="codex-local",
+                confirmed=True,room=room,target="" if new else TARGET)
+
+
+class CodexRooms(TestCase):
+    def enterContext(self, ctx):
+        # Support Python 3.10 as well.
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        return stack.enter_context(ctx)
+
+    def setUp(self):
+        self.made=[]
+        self.methods=[]
+        self.sandbox=self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.dict(link.os.environ,LOCALAPPDATA=self.sandbox))
+        for key,value in (("locate","fake"),("chatgpt_login",True)):
+            self.enterContext(patch.object(cli,key,return_value=value))
+        self.enterContext(patch.object(cli.coach_memory,"headroom",return_value={"pause":False}))
+        self.enterContext(patch.object(link,"auth_stamp",return_value=(2,3,4)))
+        self.enterContext(patch.object(link,"start_proxy",side_effect=OSError("no test daemon")))
+        self.cls=cli.Server
+        self.maker=self.enterContext(patch.object(cli,"Server",side_effect=self.server))
+        self.answers={}
+    def server(self,exe,folder):
+        s=self.cls.__new__(self.cls)
+        s.n=0
+        s.work=Path(folder)/"empty"
+        s.close=Mock()
+        self.made.append(s)
+        def send(obj):
+            if obj["method"]=="initialized":return
+            self.methods.append((obj["method"],obj["params"]))
+            x=self.answers.get(obj["method"],{"result":{
+                "initialize":{},"account/read":dict(account=dict(type="chatgpt",email="synthetic@example.invalid")),
+                "thread/read":idle(status="notLoaded"),"thread/turns/list":dict(data=[]),
+                "thread/start":idle(),"thread/name/set":{},"thread/resume":idle()}.get(obj["method"],{})})
+            s.reply=dict(x,id=obj["id"])
+        s.send=send
+        s.recv=lambda *_:s.reply
+        return s
+    def names(self):return [method for method,_ in self.methods if not method in ("initialize","account/read")]
+    def test_check_existing_session_does_not_send(self):
+        res=link.prepare_session(data(),yes)
+        self.assertTrue(res["ok"])
+        self.assertIn("未发送",res["message"])
+        self.assertEqual(self.names(),["thread/read","thread/turns/list","thread/resume"])
+        p=dict(self.methods)
+        self.assertFalse(p["thread/read"]["includeTurns"])
+        self.assertEqual(p["thread/turns/list"]["itemsView"],"notLoaded")
+        self.assertEqual(p["thread/turns/list"]["limit"],1)
+        self.assertTrue(p["thread/resume"]["excludeTurns"])
+        self.made[0].close.assert_called_once()
+    def test_new_session_has_to_survive_a_fresh_connection_first(self):
+        for scope in ("match","lobby"):
+            self.methods.clear();self.made.clear()
+            res=link.prepare_session(data(True,scope),yes)
+            self.assertEqual(res["target"],TARGET)
+            self.assertEqual(self.names(),["thread/start","thread/name/set","thread/read","thread/turns/list","thread/resume"])
+            self.assertEqual(len(self.made),2)
+            p=dict(self.methods)
+            for n in ("thread/start","thread/resume"):
+                self.assertEqual((p[n]["sandbox"],p[n]["approvalPolicy"],p[n]["modelProvider"]),("read-only","never","openai"))
+            self.assertFalse(p["thread/start"]["ephemeral"])
+            self.assertEqual(p["thread/name/set"]["threadId"],TARGET)
+            self.assertEqual(p["thread/resume"]["threadId"],TARGET)
+            for s in self.made:s.close.assert_called_once()
+            self.assertNotIn("example.invalid",str(res))
+    def test_writer_error_from_real_rpc_layer_surfaces_without_details(self):
+        self.answers["thread/resume"]={"error":{"code":-32600,"message":"thread "+TARGET+" already has an active writer (sensitive)"}}
+        with self.assertRaisesRegex(link.RelayError,"占用.*未发送") as cm:link.prepare_session(data(),yes)
+        for value in ("sensitive",TARGET,"核对 ID"):self.assertNotIn(value,str(cm.exception))
+        self.assertEqual(self.names(),["thread/read","thread/turns/list","thread/resume"])
+    def test_preflight_during_dispatch_is_distinct_from_missing_reply(self):
+        self.answers["thread/resume"]={"error":{"code":-32600,"message":"thread "+TARGET+" already has an active writer"}}
+        with self.assertRaisesRegex(link.NotSent,"占用"):
+            link.codex_send(self.server("",self.sandbox),TARGET,"unsent",False,yes)
+        self.assertFalse(any(name.startswith("turn/") for name in self.names()))
+        self.answers={"turn/start":{"error":{"code":-32600,"message":"already has an active writer"}}}
+        with self.assertRaises(Exception) as cm:link.codex_send(self.server("",self.sandbox),TARGET,"unknown",False,yes)
+        self.assertNotIsInstance(cm.exception,link.NotSent)
+        self.assertEqual(self.names().count("turn/start"),1)
+    def test_unsupported_missing_permission_and_unstarted_are_distinguishable(self):
+        for mth,code,msg,hint in [("thread/read",-32600,"no rollout found for thread id","找不到"),
+                ("thread/turns/list",-32600,"thread is not materialized yet","尚未"),
+                ("thread/resume",-32602,"invalid params","版本"),
+                ("thread/resume",-32603,"Access is denied","权限"),
+                ("thread/resume",-32600,"other service fault","续接")]:
+            self.answers={mth:{"error":{"code":code,"message":msg+" PRIVATE"}}}
+            with self.assertRaisesRegex(link.RelayError,hint) as cm:link.prepare_session(data(),yes)
+            self.assertNotIn("PRIVATE",str(cm.exception))
+        self.assertFalse(any(name.startswith("turn/") for name in self.names()))
+    def test_strict_no_text_or_auto_creation_on_bad_target(self):
+        for edit in [dict(confirmed=1),dict(room="bad"),dict(provider="codex-live"),dict(action="check"),
+                     dict(target=""),dict(target="garbage"),dict(text="untrusted"),dict(action="new-codex")]:
+            with self.assertRaises(link.RelayError):link.prepare_session(dict(data(),**edit),yes)
+        with self.assertRaises(link.RelayError):link.prepare_session(data(True),lambda:False)
+        with link.BUSY,self.assertRaises(link.RelayError):link.prepare_session(data(True),yes)
+        self.maker.assert_not_called()
+    def test_bad_controls_or_wrong_target_fail_closed(self):
+        for bad in [idle(OTHER),idle(status="active"),dict(idle(),sandbox=dict(type="workspaceWrite")),
+                    dict(idle(),sandbox=dict(type="readOnly",networkAccess=True)),dict(idle(),approvalPolicy="on-request"),
+                    dict(idle(),modelProvider="other"),dict(idle(),thread=dict(idle()["thread"],ephemeral=True))]:
+            self.answers={"thread/resume":{"result":bad}}
+            with self.assertRaises(link.RelayError):link.prepare_session(data(),yes)
+        self.assertFalse(any(name.startswith("turn/") for name in self.names()))
+    def test_new_session_never_resumes_wrong_or_nonempty_target(self):
+        for method,r in [("thread/start",dict(idle(),approvalPolicy="on-request")),
+                        ("thread/read",idle(OTHER)),("thread/turns/list",dict(data=[dict(id="u",status="completed")]))]:
+            self.methods.clear()
+            self.answers={method:{"result":r}}
+            with self.assertRaises(link.RelayError):link.prepare_session(data(True),yes)
+            self.assertNotIn("thread/resume",self.names())
+            self.assertFalse(any(name.startswith("turn/") for name in self.names()))
+    def test_name_failure_no_retry_or_hidden_fallback(self):
+        self.answers["thread/name/set"]={"error":{"code":-32601,"message":"method not found"}}
+        with self.assertRaises(link.RelayError):link.prepare_session(data(True),yes)
+        self.assertEqual(self.names(),["thread/start","thread/name/set"])
+        self.made[0].close.assert_called_once()

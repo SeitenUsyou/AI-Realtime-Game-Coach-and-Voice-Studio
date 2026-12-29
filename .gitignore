@@ -44,3 +44,11 @@ theme/
 # Synthetic sample voices of the web demo
 !demo/voice/*.mp3
 !demo/voice/lines.json
+
+# Only the bundled public game references belong in the Hex distribution
+!hex/coach_v3/game_data.json
+!hex/coach_v3/guides.json
+!hex/coach_v3/watch.json
+hex/voice_v2/CoachDictation.exe
+hex/voice_v2/CoachDictation.sha256
+*.spec
