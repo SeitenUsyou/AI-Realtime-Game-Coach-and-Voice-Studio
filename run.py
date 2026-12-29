@@ -8,6 +8,7 @@ from pathlib import Path
 import secrets
 import sys
 import threading
+import time
 import webbrowser
 
 from studio import cues, guide, i18n, links, live, lol, notes, prep, review, session, shop, sim, voice, __version__
@@ -15,7 +16,7 @@ from studio import cues, guide, i18n, links, live, lol, notes, prep, review, ses
 HOME = Path(__file__).resolve().parent
 WEB = HOME / "web"
 STATIC = {"index.html": "text/html; charset=utf-8", "app.js": "text/javascript", "words.js": "text/javascript",
-          "tick.js": "text/javascript", "prep.js": "text/javascript", "notes.js": "text/javascript", "app.css": "text/css", "mark.svg": "image/svg+xml"}
+          "output.js": "text/javascript", "tick.js": "text/javascript", "prep.js": "text/javascript", "notes.js": "text/javascript", "app.css": "text/css", "mark.svg": "image/svg+xml"}
 BANNERS = ("banner.jpg", "banner.png", "banner.webp")
 
 
@@ -48,10 +49,12 @@ class Studio:
             if data.get("ai"):
                 if not out["playing"]:
                     raise ValueError("当前没有对局")
-                frame = session.brief(source)
+                began = time.monotonic()
+                frame = session.brief(source, out if mode == "lol" else None)
                 line, why, tone = live.local_ai(frame, model, lang)
-                if mode == "lol" and (not look()["playing"] or not live.still_current(frame, session.brief(source))):
-                    raise ValueError("局面已经变化，本次 AI 回复已丢弃")
+                if mode == "lol":
+                    # A second view() would silently mark a newer cue as announced.
+                    source.offer_reply(out, frame, began)
                 out.update(line=line, why=why, mood=tone, key="ai", by="Ollama", announce=True)
             return dict(out, source=mode, **(self.extras(source, data, lang) if out["playing"] else {}))
         if mode != "feed" or not self.feed:
@@ -96,6 +99,8 @@ class Studio:
         if name.startswith("prep-"):
             return self.prep.api(name[5:], data)
         keys = live.keymap(data.get("keys"))
+        if name == "cue-check":
+            return dict(current=self.match.can_start(data))
         if name == "live":
             if data.get("mode") == "bridge" and self.bridge:
                 return live.bridge_view(keys)
@@ -152,8 +157,12 @@ class Handler(BaseHTTPRequestHandler):
                          "object-src 'none'; base-uri 'none'; form-action 'none'")
         for key, val in (extra or {}).items():
             self.send_header(key, val)
-        self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.end_headers()
+            self.wfile.write(raw)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            # A source change can abort a pending render. Never reply twice to a closed socket.
+            return
 
     def allowed(self):
         host = self.headers.get("Host", "")

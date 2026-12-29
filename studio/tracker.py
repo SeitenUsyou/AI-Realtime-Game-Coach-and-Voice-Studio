@@ -45,15 +45,34 @@ class Tracker:
         before = self.last or s
         moments = set()
         self._events(s, moments)
-        self._life(before, s)
+        if not self.result:
+            self._life(before, s)
         if s["dead"] and before is not s and (not before["dead"] or s["d"] > before["d"]):
             moments.add("death")
         if any(before["level"] < n <= s["level"] for n in (6, 11, 16)):
             moments.add("level")
         self.notes.see(s, moments)
         now = self._standing(s)
+        # The history keeps what we said. The live card must not keep advising it.
+        if self.cue:
+            key = self.cue["key"]
+            active = dict(now)
+            facts = self.cue["facts"]
+            stale = False
+            if key in ("numbers_up", "numbers_down", "numbers_up_bridge", "skill_point"):
+                stale = key not in active or active[key]["n"] != facts["n"]
+            elif key in ("gold", "gold_bridge"):
+                stale = key not in active or s["gold"] < facts["gold"]
+            elif key == "low_hp":
+                stale = key not in active
+            elif key == "ultimate":
+                due = facts["level"]
+                rank = 3 if due >= 16 else 2 if due >= 11 else 1
+                stale = s["level"] != due or not s["unspent"] or s["ranks"]["R"] >= rank
+            if key != "end" and (stale or before["dead"] != s["dead"] or self.result):
+                self.cue = None
         self.last = s
-        self._choose(s, now, PACES.get(pace, 1.0))
+        self._choose(s, [] if self.result else now, PACES.get(pace, 1.0))
         return self.cue
 
     def _queue(self, key, s, patience=14, **facts):
@@ -104,6 +123,7 @@ class Tracker:
                 self._queue("death_rich" if rich else "death", s, 10, gold=s["gold"])
             self.last_fight = -999.0
         elif before["dead"] and not s["dead"]:
+            self.waiting = [w for w in self.waiting if not w[0].startswith("death")]
             self.respawned = t
             self._queue("respawn", s, 6)
 

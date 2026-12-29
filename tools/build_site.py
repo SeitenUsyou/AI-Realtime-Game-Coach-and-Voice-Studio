@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 from run import Studio  # noqa: E402
 from studio import cues, guide, live, sim, __version__  # noqa: E402
 
-ABOUT = ('<meta name="description" content="A free, open-source voice coach for League of Legends. Try the simulated match in your browser.">'
+ABOUT = ('<meta name="description" content="Try a simulated League of Legends match with spoken cues, short alerts and a post-game review. Free and open source.">'
          '<meta property="og:title" content="AI Realtime Game Coach &amp; Voice Studio"><meta property="og:image" content="cover.png">'
          '<script defer src="static.js"></script>')
 

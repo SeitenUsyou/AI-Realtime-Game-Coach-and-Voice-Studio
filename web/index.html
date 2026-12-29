@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session" content="SESSION_TOKEN">
-<title>AI娘 · AI Realtime Game Coach</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="app.css"><!--STATIC--><script defer src="words.js"></script><script defer src="app.js"></script><script defer src="prep.js"></script><script defer src="notes.js"></script></head>
+<title>AI娘 · AI Realtime Game Coach</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="app.css"><!--STATIC--><script defer src="words.js"></script><script defer src="output.js"></script><script defer src="app.js"></script><script defer src="prep.js"></script><script defer src="notes.js"></script></head>
 <body>
 <header><div class="bar wrap"><img src="mark.svg" width="42" height="42" alt=""><div class="brand"><b data-t="brand"></b><small data-t="brandSub"></small></div>
 <nav><button data-tab="live" class="on" data-t="tabLive"></button><button data-tab="review" data-t="tabReview"></button><button data-tab="voice" data-t="tabVoice"></button></nav>
@@ -12,7 +12,7 @@
 <div class="hero" id="hero">
 <div class="call"><div class="over"><span class="dot"></span><b id="phase"></b><span id="clock">--:--</span></div>
 <h1 id="call"></h1><p id="why"></p>
-<div class="tools"><button id="auto" class="primary" aria-pressed="false"></button><button id="copyCall" data-t="copy"></button><button id="ask" data-t="ask" hidden></button><button id="pause"></button><button id="advance" data-t="next"></button><a id="external" target="_blank" rel="noreferrer" href="http://127.0.0.1:9884/" data-t="openOld" hidden></a></div></div>
+<div class="tools"><button id="auto" class="primary" aria-pressed="false"></button><button id="liveOutput" aria-haspopup="dialog" data-t="outTitle"></button><button id="copyCall" data-t="copy"></button><button id="ask" data-t="ask" hidden></button><button id="pause"></button><button id="advance" data-t="next"></button><a id="external" target="_blank" rel="noreferrer" href="http://127.0.0.1:9884/" data-t="openOld" hidden></a></div></div>
 <div class="board" id="board"><div class="who"><b id="champ"></b><span id="level"></span></div>
 <div class="life"><i id="hpBar"></i><span id="hp"></span></div>
 <dl><div><dt data-t="kda"></dt><dd id="kda"></dd></div><div><dt data-t="kp"></dt><dd id="kp"></dd></div><div><dt data-t="gold"></dt><dd id="gold"></dd></div><div><dt data-t="cs"></dt><dd id="cs"></dd></div></dl>
@@ -37,6 +37,7 @@
 <label><span data-t="pace"></span><select id="pace"><option value="less" data-t="paceLess"></option><option value="normal" data-t="paceNormal"></option><option value="more" data-t="paceMore"></option></select></label></div>
 <div id="coaches" hidden><p class="muted" data-t="coachHint"></p><div class="tools"></div></div>
 <p id="voiceSummary" class="muted"></p>
+<p id="outSummary" class="muted"></p>
 <details id="more"><summary data-t="more"></summary>
 <div class="head"><h3 data-t="keys"></h3><button id="editKeys" class="link"></button></div>
 <div id="caps"></div><div class="tools" id="keyTools" hidden><button id="saveKeys" data-t="saveKeys"></button><button id="reset" data-t="reset"></button></div>
@@ -62,7 +63,7 @@
 <div class="grid">
 <article><div class="head"><h2 data-t="script"></h2><span id="length" class="tag"></span></div>
 <textarea id="script" maxlength="600" rows="5"></textarea>
-<div class="tools"><button id="make" class="primary"></button><button id="stop" data-t="stop"></button><button id="pronounce" data-t="pronounce"></button></div>
+<div class="tools"><button id="make" class="primary"></button><button id="stop" data-t="stop"></button><button id="studioOutput" aria-haspopup="dialog" data-t="outTitle"></button><button id="pronounce" data-t="pronounce"></button></div>
 <p id="progress" class="muted" role="status"></p>
 <h2 data-t="takes"></h2><div id="takes"></div><p class="muted" data-t="takesNote"></p></article>
 <article><div class="head"><h2 data-t="settings"></h2><span id="engine" class="tag"></span></div>
@@ -91,6 +92,22 @@
 <div class="tools"><button id="prepAll" class="link" data-t="prepAll"></button><button id="prepClear" class="link" data-t="prepClear"></button></div></div></article>
 </section>
 <footer><span data-t="footLocal"></span><span id="version"></span><a href="https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio" rel="noreferrer" target="_blank" data-t="footCode"></a><p data-t="footRiot"></p></footer>
+<dialog id="audioOut" aria-labelledby="outTitle">
+<div class="head"><h2 id="outTitle" data-t="outTitle"></h2><button id="closeOutput" data-t="close" autofocus></button></div>
+<fieldset class="cueModes"><legend data-t="outKind"></legend>
+<div><label><input type="radio" name="outputMode" value="voice"><span data-t="outVoice"></span></label>
+<label><input type="radio" name="outputMode" value="pop"><span data-t="outPop"></span></label>
+<label><input type="radio" name="outputMode" value="pip"><span data-t="outPip"></span></label>
+<label><input type="radio" name="outputMode" value="text"><span data-t="outText"></span></label></div></fieldset>
+<p class="muted" id="outDetail"></p>
+<label><span data-t="outDevice"></span><select id="outDevice"></select></label>
+<div class="tools"><button id="outPick" data-t="outPick"></button><button id="outRefresh" data-t="outRefresh"></button></div>
+<p class="muted" id="outSupport"></p>
+<label><span data-t="outVol"></span> <output id="outPercent" for="outVolume"></output><input id="outVolume" type="range" min="0" max="100" step="1" value="75"></label>
+<div class="tools"><button id="outTest" class="primary" data-t="outTest"></button><button id="outSilence" data-t="stop"></button></div>
+<p id="outReport" role="status"></p>
+<p class="muted" data-t="outScope"></p>
+</dialog>
 <dialog id="start">
 <div class="head"><h2 data-t="hello"></h2><button id="closeGuide" data-t="close"></button></div>
 <ol><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol>

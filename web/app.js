@@ -112,6 +112,7 @@ function pips(id, pair) {
   $(id).setAttribute("aria-label",pair?pair.join(" / "):"");
 }
 function display(x) {
+  if(liveTicket && !CueOutput.same(liveTicket.frame,x))stop();
   line=x;
   $("call").textContent=x.line; $("why").textContent=x.why; $("clock").textContent=x.clock;
   $("hero").dataset.mood=x.playing?x.mood||"calm":"off";
@@ -130,14 +131,16 @@ function display(x) {
   if(mode==="lol") $("liveNote").textContent=T("lolNote")+(x.verified===false?" "+T("certNote"):"");
   record(x); window.beside?.show(x);
   if(x.ended) finished(x.ended).catch(err=>note(err.message));
-  if(autoplay && x.announce && !(mode==="demo"&&paused)) speakLive(x).catch(err=>{autoplay=false;autoLabel();note(err.message);});
+  if(autoplay && !$("audioOut").open && x.announce && !(mode==="demo"&&paused)) speakLive(x).catch(err=>{autoplay=false;autoLabel();note(err.message);});
 }
 async function tick(ai=false) {
   if (running || !statusInfo || (tab!=="live" && !(autoplay&&mode==="lol") && mode!=="lol")) return;
-  const rev=revision; running=true; $("ask").disabled=true;
+  const rev=revision, t0=Date.now(), uptime=performance.now(); running=true; $("ask").disabled=true;
   try {
     const x=await api("live",{mode,step,keys,ai,habit:load("habit",null)?.key,pace:$("pace").value,...window.beside?.ask()});
     if(rev!==revision) return;
+    x.until=CueOutput.deadline(x,t0,Date.now());
+    x.uptime=CueOutput.deadline(x,uptime,performance.now());
     display(x);
     if(ai && mode==="demo") {paused=true;$("pause").textContent=T("resume");}
   } catch(e) {
@@ -147,7 +150,8 @@ async function tick(ai=false) {
   } finally { running=false; $("ask").disabled=false; }
 }
 function autoLabel() {
-  $("auto").textContent=autoplay?T("off"):T("on");
+  $("auto").hidden=mode==="bridge" || out.mode==="text";
+  $("auto").textContent=out.mode==="voice" ? T(autoplay?"off":"on") : T(autoplay?"outStop":"outStart");
   $("auto").setAttribute("aria-pressed",String(autoplay));
 }
 function paintSources() {
@@ -165,10 +169,10 @@ function choose(id) {
   if(keep && id!=="bridge") {autoplay=true;autoLabel();}
 }
 function restart() {
-  revision++;paused=false;logs.length=0;autoplay=false;stop();autoLabel();paintSources();
+  revision++;line=null;paused=false;logs.length=0;autoplay=false;stop();autoLabel();paintSources();
   const demo=mode==="demo", bridge=mode==="bridge";
   $("pause").hidden=$("advance").hidden=!demo; $("pause").textContent=T("pause");
-  $("external").hidden=!bridge; $("auto").hidden=bridge; $("ask").hidden=bridge || !statusInfo.model;
+  $("external").hidden=!bridge; $("ask").hidden=bridge || !statusInfo.model;
   $("liveNote").textContent=T(mode+"Note"); $("history").replaceChildren(node("p",T("logEmpty"),"muted"));
   window.beside?.reset().catch(err=>note(err.message));
   updateVoice(); tick();
@@ -182,7 +186,8 @@ bind("copyCall",()=>sendToStudio(line?.line,line?.mood));
 bind("auto",async()=>{
   autoplay=!autoplay;autoLabel();
   if(!autoplay) stop();
-  else if(line?.playing) {try {await speakLive(line);} catch(e){autoplay=false;autoLabel();throw e;}}
+  else if(out.volume===0){autoplay=false;autoLabel();note(T("outMuted"),openOutput);}
+  else if(line?.playing) {try {await speakLive(line,true);} catch(e){autoplay=false;autoLabel();throw e;}}
 });
 bind("ask",()=>tick(true));
 function pulse() {
@@ -291,7 +296,7 @@ function settings(){
 const coach = id => !!statusInfo?.coaches?.includes(id);
 function updateVoice() {
   const s=settings(), sample=coach(s.voice), sys=sample||s.voice==="system"||!!statusInfo?.winVoices[s.voice], browser=s.voice==="browser", bridge=mode==="bridge";
-  $("liveSpeaker").value=s.voice; $("quickVoice").hidden=bridge;
+  $("liveSpeaker").value=s.voice; outputSummary();
   $("voiceSummary").textContent=bridge?T("sumBridge"):T("speed")+" "+s.speed.toFixed(2)+" × · "+(browser?T("sumBrowser"):sample?T("sumCoach"):sys?T("sumSys"):T("sumActor")+" · "+Math.round(s.strength*100)+"%");
   $("length").textContent=$("script").value.length+" / 600";
   $("speedLabel").textContent=s.speed.toFixed(2)+" ×";$("strengthLabel").textContent=Math.round(s.strength*100)+"%";
@@ -304,20 +309,170 @@ function updateVoice() {
 }
 $("script").oninput=()=>{$("script").dataset.dirty="yes";updateVoice();};
 for(const id of ["speaker","speed","strength","mood","seed"]) $(id).oninput=()=>{updateVoice();save("options",settings());};
+/* ---------- live alerts and the output shared with the studio ---------- */
+let out = CueOutput.settings(load("output", {})), deviceRevision = 0, liveTicket = null, testTicket = null;
+const modeText = () => T({voice:"outVoice",pop:"outPop",pip:"outPip",text:"outText"}[out.mode]);
+function outputSummary() {
+  $("outSummary").hidden = mode === "bridge";
+  $("liveOutput").hidden = mode === "bridge";
+  $("outSummary").textContent = out.mode === "text" ? modeText() :
+    [modeText(), T(out.device?"outPinned":"outDefault"), out.volume+"%"].join(" · ");
+  $("outVolume").value = out.volume;
+  $("outPercent").textContent = out.volume+"%";
+  document.querySelectorAll('[name="outputMode"]').forEach(el=>el.checked=el.value===out.mode);
+  $("outDetail").textContent = T(out.mode==="voice"?"outVoiceDesc":out.mode==="text"?"outTextDesc":"outSoftDesc");
+  $("quickVoice").hidden=mode==="bridge" || out.mode!=="voice";
+  $("voiceSummary").hidden=mode!=="bridge" && out.mode!=="voice";
+  $("coaches").hidden=!statusInfo?.coaches || out.mode!=="voice";
+  autoLabel();
+}
+function reportOutput(text="", warn=false) {
+  $("outReport").textContent=text;
+  $("outReport").classList.toggle("warn",warn);
+}
+function changeOutput(next) {
+  if(!("volume" in next) || next.volume===0) stop();
+  out=CueOutput.settings({...out,...next});
+  if(current) current.audio.volume=out.volume/100;
+  save("output",out);
+  if ("device" in next || "mode" in next || out.volume===0) autoplay=false;
+  outputSummary();
+  reportOutput("volume" in next ? (out.volume===0?T("outMuted"):"") : T("outClosed"));
+}
+async function listOutputs(picked=null) {
+  const rev=++deviceRevision, list=$("outDevice"), media=navigator.mediaDevices;
+  const supported=!!HTMLMediaElement.prototype.setSinkId;
+  $("outPick").hidden=!supported || !media?.selectAudioOutput;
+  $("outRefresh").hidden=!supported || !media?.enumerateDevices;
+  list.replaceChildren(new Option(T("outDefault"),""));
+  if (out.device) list.add(new Option(T("outPinPending"),out.device));
+  list.value=out.device;
+  $("outSupport").textContent=T("outWait");
+  let devices=[];
+  try {if(supported && media?.enumerateDevices) devices=await media.enumerateDevices();} catch {}
+  if(rev!==deviceRevision || !$("audioOut").open) return;
+  const seen=new Map();
+  for(const d of [...devices,picked]) {
+    if(d?.kind==="audiooutput" && d.label && CueOutput.concrete(d.deviceId))seen.set(d.deviceId,d.label);
+  }
+  list.replaceChildren(new Option(T("outDefault"),""));
+  for(const [id,label] of seen)list.add(new Option(label,id));
+  if(out.device && !seen.has(out.device))list.add(new Option(T("outPinPending"),out.device));
+  list.value=out.device;
+  $("outSupport").textContent=[!supported?T("outFeature"):!seen.size?T("outNoNames"):"",T("outWhy")].join(" ").trim();
+}
+function openOutput(){
+  $("audioOut").showModal();
+  reportOutput();
+  outputSummary();
+  return listOutputs();
+}
+for(const id of ["liveOutput","studioOutput"])bind(id,openOutput);
+bind("closeOutput",()=>$("audioOut").close());
+$("audioOut").onclose=()=>{deviceRevision++;if(testTicket===serial)stop();testTicket=null;};
+bind("outRefresh",()=>listOutputs());
+$("outDevice").onchange=e=>{deviceRevision++; changeOutput({device:e.target.value});};
+bind("outPick",async()=>{
+  const rev=++deviceRevision;
+  try{
+    const d=await navigator.mediaDevices.selectAudioOutput(out.device?{deviceId:out.device}:{});
+    if(rev!==deviceRevision || !$("audioOut").open)return;
+    if(d.kind!=="audiooutput" || !CueOutput.concrete(d.deviceId)) throw Error();
+    changeOutput({device:d.deviceId});
+    await listOutputs(d);
+  }catch{if(rev===deviceRevision)reportOutput(T("outDenied"),true);}
+});
+document.querySelectorAll('[name="outputMode"]').forEach(el=>el.onchange=()=>changeOutput({mode:el.value}));
+$("outVolume").oninput=e=>changeOutput({volume:Number(e.target.value)});
+bind("outTest",async()=>{
+  stop(); const ticket=serial; testTicket=ticket;
+  reportOutput();
+  try {
+    if(out.volume===0)return reportOutput(T("outMuted"));
+    if(await playMedia(alertBlob(),ticket))reportOutput(T("outTested"));
+  }catch(e){if(ticket===serial)reportOutput(e.message,true);}
+});
+bind("outSilence",()=>{stop();reportOutput(T("stopped"));});
+navigator.mediaDevices?.addEventListener?.("devicechange",()=>{
+  if(out.device) {
+    autoplay=false;stop();autoLabel();
+    if($("audioOut").open)reportOutput(T("outChanged"),true);
+    else note(T("outChanged"),openOutput);
+  }
+  if($("audioOut").open)listOutputs();
+});
+window.addEventListener("pagehide",()=>{autoplay=false;stop();autoLabel();});
+function alertBlob(){
+  return new Blob([CueOutput.blip(out.mode==="pip"?"pip":"pop")],{type:"audio/wav"});
+}
+function validTicket(ticket) {
+  if(ticket!==serial)return false;
+  if(!liveTicket)return true;
+  const {frame,rev}=liveTicket;
+  return rev===revision && Date.now()<frame.until && performance.now()<frame.uptime && CueOutput.same(frame,line);
+}
+async function preflight(ticket, signal) {
+  if(!validTicket(ticket))return false;
+  const frame=liveTicket?.frame;
+  if(frame?.source==="lol") {
+    const {id,match_id,key,dead,ai_ticket}=frame;
+    const check=await api("cue-check",{id,match_id,key,dead,ai_ticket},signal);
+    if(check.current!==true)return false;
+  }
+  return validTicket(ticket);
+}
+function releaseAudio() {
+  if(!current)return;
+  const {audio,owned}=current;
+  current=null;
+  audio.onpause=audio.onended=audio.onerror=audio.onplaying=null;
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
+  if(owned) URL.revokeObjectURL(owned);
+}
+async function playMedia(src,ticket,rate=1,signal) {
+  if(!validTicket(ticket))return false;
+  const owned=typeof src==="string" ? null : URL.createObjectURL(src);
+  const audio=new Audio(owned || src);
+  current={audio,owned};
+  audio.volume=out.volume/100;
+  audio.playbackRate=audio.defaultPlaybackRate=rate;
+  audio.onerror=()=>{if(current?.audio===audio){releaseAudio();liveTicket=null;note(T("blocked"));}};
+  audio.onended=()=>{if(current?.audio===audio){releaseAudio();liveTicket=null;}};
+  audio.onplaying=()=>{if(current?.audio===audio && !validTicket(ticket))stop();};
+  let started=false;
+  try {
+    const ready=await CueOutput.route(audio,out.device);
+    if(ticket!==serial || current?.audio!==audio)return false;
+    if(!ready)throw Error(T("outMissing"));
+    if(!await preflight(ticket,signal))return false;
+    if(!validTicket(ticket) || current?.audio!==audio)return false;
+    try {await audio.play();}catch(e){if(ticket===serial)throw Error(T("blocked"));return false;}
+    started=ticket===serial;
+    return started;
+  } finally {
+    if(!started && current?.audio===audio){releaseAudio();liveTicket=null;}
+  }
+}
 function stop() {
   serial++; if(inFlight) inFlight.abort(); inFlight=null;
-  if(current)current.pause();current=null;
+  releaseAudio(); liveTicket=null;
   if("speechSynthesis" in window) speechSynthesis.cancel();
-  for(const take of Object.values(clips)) take.audio.pause();
   $("make").disabled=false;
 }
-function browserSpeak(text,s) {
+function browserSpeak(text,s,ticket) {
+  if(!validTicket(ticket))return;
+  if(out.device)throw Error(T("outBrowser"));
   if(!window.speechSynthesis) throw Error(T("noSpeech"));
   const want=/[\u3400-\u9fff]/.test(text)?"zh":"en", all=speechSynthesis.getVoices().filter(v=>v.lang.startsWith(want));
-  const voice=all.find(v=>v.localService) || (statusInfo?.web?all[0]:null);
+  const voice=all.find(v=>v.localService);
   if(!voice) throw Error(T("noVoice"));
   const utterance=new SpeechSynthesisUtterance(text);utterance.voice=voice;utterance.rate=s.speed;
-  utterance.onerror=e=>{if(!["canceled","interrupted"].includes(e.error))note(T("speakFail"));};
+  utterance.volume=out.volume/100;
+  utterance.onstart=()=>{if(ticket===serial && !validTicket(ticket))stop();};
+  utterance.onend=()=>{if(ticket===serial)liveTicket=null;};
+  utterance.onerror=e=>{if(ticket===serial && !["canceled","interrupted"].includes(e.error))note(T("speakFail"));};
   speechSynthesis.speak(utterance);
 }
 function paintTakes() {
@@ -328,47 +483,59 @@ function paintTakes() {
     row.append(select);
     if(item) {
       const mp3=coach(item.s.voice), link=node("a",T(mp3?"clip":"wav"));link.href=item.url;link.download="voice-"+slot+"-"+item.s.voice.replace("/","-")+(mp3?".mp3":".wav");
-      row.append(link,item.audio);
+      const replay=node("button",T("outReplay"));
+      replay.onclick=()=>{stop();playMedia(item.url,serial,mp3?item.s.speed:1).catch(e=>note(e.message));};
+      row.append(link,replay);
     }
     return row;
   }));
 }
-async function audioRequest(text,s,live=false) {
+async function audioRequest(text,s,frame=null,manual=false) {
   stop(); const ticket=serial, request=inFlight=new AbortController();
   const data={text,...s},slot=$("track").value;
-  if(!live){$("make").disabled=true;$("progress").textContent=T("rendering");}
+  if(frame)liveTicket={frame,rev:revision};
+  else {$("make").disabled=true;$("progress").textContent=T("rendering");}
   try{
+    if(frame) {
+      if(!validTicket(ticket)){if(manual)note(T("outExpired"));return;}
+      if(out.mode==="text")return;
+      if(out.volume===0){if(manual)note(T("outMuted"));return;}
+      if(out.mode!=="voice")return await playMedia(alertBlob(),ticket,1,request.signal);
+    }
     if(s.voice==="browser") {
+      if(out.device)throw Error(T("outBrowser"));
       const clip=await api("preview",{...data,voice:"system"},request.signal);
-      if(ticket===serial){browserSpeak(clip.line,s);if(!live)$("progress").textContent=T("browserDone");}
+      if(await preflight(ticket,request.signal)){
+        browserSpeak(clip.line,s,ticket);
+        if(!frame)$("progress").textContent=T("browserDone");
+      }
       return;
     }
     const sample=coach(s.voice), res=sample?await window.staticVoice(s.voice,text,request.signal):await api("render",data,request.signal);
-    if(!res && live) return void (ticket===serial && browserSpeak(text,s));
+    if(!res && frame) {
+      if(await preflight(ticket,request.signal))browserSpeak(text,s,ticket);
+      return;
+    }
     if(!res) throw Error(T("onlyRecorded"));
     const blob=await res.blob();
-    if(ticket!==serial)return;
-    const url=URL.createObjectURL(blob), audio=new Audio(url);
-    if(sample) audio.playbackRate=audio.defaultPlaybackRate=s.speed;
-    current=audio;
-    if(live){audio.onended=()=>URL.revokeObjectURL(url);audio.onpause=audio.onended;}
-    else {
+    if(!validTicket(ticket))return;
+    let src=blob;
+    if(!frame) {
       const actual=res.headers.get("X-Actual"), win=sample?T("coach_"+s.voice):statusInfo.winVoices[s.voice];
       const label=(win||(s.voice==="system"?T("sysShort"):s.voice+" · "+moodName(actual)))+" · "+s.speed.toFixed(2)+"×";
       if(clips[slot]) URL.revokeObjectURL(clips[slot].url);
-      audio.controls=true;
-      audio.onplay=()=>{for(const take of Object.values(clips))if(take.audio!==audio)take.audio.pause();};
-      clips[slot]={label,s,url,audio};paintTakes();
+      src=URL.createObjectURL(blob);
+      clips[slot]={label,s,url:src};paintTakes();
       $("progress").textContent=T("done",{s:slot,l:label});
     }
-    await audio.play().catch(()=>note(T("blocked")));
+    await playMedia(src,ticket,sample?s.speed:1,request.signal);
   }catch(e){
-    if(e.name==="AbortError")return;
-    if(!live)$("progress").textContent=e.message;
+    if(ticket!==serial || e.name==="AbortError")return;
+    if(!frame)$("progress").textContent=e.message;
     throw e;
   }finally{if(ticket===serial){$("make").disabled=false;inFlight=null;}}
 }
-function speakLive(x){return audioRequest(x.line,{...settings(),mood:x.mood},true);}
+function speakLive(x,manual=false){return audioRequest(x.line,{...settings(),mood:x.mood},x,manual);}
 bind("make",()=>audioRequest($("script").value,settings()));
 bind("stop",()=>{stop();$("progress").textContent=T("stopped");});
 bind("pronounce",async()=>{
@@ -407,7 +574,7 @@ async function init(first=false) {
   $("coaches").hidden=!info.coaches;
   $("coaches").lastElementChild.replaceChildren(...(info.coaches||[]).map(id=>{
     const b=node("button","▶ "+T("coach_"+id)); b.value=id;
-    b.onclick=()=>{$("speaker").value=id;updateVoice();save("options",settings());if(line)speakLive(line).catch(err=>note(err.message));};
+    b.onclick=()=>{$("speaker").value=id;updateVoice();save("options",settings());if(line)speakLive(line,true).catch(err=>note(err.message));};
     return b;
   }));
   $("speaker").replaceChildren(...options); $("liveSpeaker").replaceChildren(...options.map(o=>o.cloneNode(true)));
@@ -428,7 +595,7 @@ bind("tryLol",()=>{$("start").close();go("live");choose("lol");});
 bind("refresh",async()=>{await init();note(T("refreshed"));});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape")stop();
-  if(tab==="voice"&&e.ctrlKey&&e.key==="Enter")$("make").click();
+  if(tab==="voice"&&!$("audioOut").open&&e.ctrlKey&&e.key==="Enter")$("make").click();
 });
 translate();
 init(true).catch(e=>note(e.message));

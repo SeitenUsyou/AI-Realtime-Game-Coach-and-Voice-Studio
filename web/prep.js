@@ -1,6 +1,6 @@
 "use strict";
 // "Prepare a voice" card: install the optional tool, clean one file, listen, save clips as a character.
-let prepState={phase:"idle"}, prepFile=null, prepPick=0, prepSince={}, prepTimer, prepSound=null;
+let prepState={phase:"idle"}, prepFile=null, prepPick=0, prepSince={}, prepTimer;
 const clock = s => Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 
 function prepShow(state) {
@@ -41,21 +41,21 @@ function paintPrep() {
   $("prepSlot").value=slot;
   if(!web) prepPoll().catch(()=>{});
 }
-function prepPlay(blobOrUrl) {
-  stop(); prepSound?.pause();
-  const own=typeof blobOrUrl!=="string", url=own?URL.createObjectURL(blobOrUrl):blobOrUrl, audio=prepSound=current=new Audio(url);
-  if(own) audio.onended=audio.onpause=()=>URL.revokeObjectURL(url);
-  return audio.play().catch(()=>note(T("blocked")));
+async function prepPlay(src) {
+  stop(); const ticket=serial;
+  try {
+    const sound=typeof src==="string"?src:await (await api("prep-clip",src)).blob();
+    if(ticket===serial)await playMedia(sound,ticket);
+  } catch(e){if(ticket===serial)note(e.message);}
 }
-async function prepBlob(name,body) {return (await api(name,body)).blob();}
 function paintClips() {
   const clips=prepState.clips;
   if(!clips.some(c=>c.id===prepPick)) prepPick=0;
   $("prepFound").textContent=T("prepFound",{n:clips.length})+(prepState.cropped?" "+T("prepLong"):"");
   $("prepClips").replaceChildren(...clips.map(c=>{
     const row=node("div","","clip"+(c.id===prepPick?" on":"")), after=node("button",T("prepAfter")), before=node("button",T("prepBefore")), pick=node("button",T(c.id===prepPick?"prepChosen":"prepUse"));
-    after.onclick=()=>prepBlob("prep-clip",{id:c.id}).then(prepPlay).catch(e=>note(e.message));
-    before.onclick=()=>prepBlob("prep-clip",{id:c.id,original:true}).then(prepPlay).catch(e=>note(e.message));
+    after.onclick=()=>prepPlay({id:c.id});
+    before.onclick=()=>prepPlay({id:c.id,original:true});
     pick.onclick=()=>{prepPick=c.id;$("prepSaved").textContent="";paintClips();};
     row.append(node("time",clock(c.at)),node("span",T("prepSec",{n:c.seconds})+" · "+T(c.removed>0?"prepLoud":c.removed>-15?"prepSome":"prepQuiet")),after,before,pick);
     return row;

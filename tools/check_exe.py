@@ -49,7 +49,7 @@ def running(program, *options):
 
 def main():
     with running(Path(sys.argv[1]) if len(sys.argv) > 1 else EXE) as token:
-        for name in ("app.js", "words.js", "tick.js", "prep.js", "app.css", "mark.svg", "guide.html", "guide.en.html", "live.jpg", "live.en.jpg"):
+        for name in ("app.js", "words.js", "output.js", "tick.js", "prep.js", "app.css", "mark.svg", "guide.html", "guide.en.html", "live.jpg", "live.en.jpg"):
             assert len(urllib.request.urlopen(HOME + name, timeout=5).read()) > 100, name
         status = ask("status", token)
         assert status["version"] == VERSION, status["version"]
