@@ -90,7 +90,7 @@ class MatchRoom:
         if p["bound"]:
             p["role"]=cards.info(actor,p["provider"],p["target"],game=True)
             pins=self.app.cfg.get("match_pins")
-            p["active"]=bool(self.enabled() and p["role"]["ready"] and isinstance(pins,dict)
+            p["active"]=bool(not p.get("conflict") and self.enabled() and p["role"]["ready"] and isinstance(pins,dict)
                              and pins.get(actor)==pin(p))
         return p
 
@@ -101,6 +101,7 @@ class MatchRoom:
     def check(self):
         if not self.enabled() or not self.app.cfg.get("bridge_enabled",True):raise Error("局内对话未开启。")
         p=self._read()
+        if p.get("conflict"):raise Error(p["conflict"])
         if not p["active"]:raise Error(CHANGED)
         self.cached=(p["actor"],pin(p),LABEL[p["provider"]],p["provider"])
         self.last_read=time.monotonic()
@@ -173,6 +174,7 @@ class MatchRoom:
                     self._record(actor,action=act+"-target",revision=d.get("revision"),**args)
                     self.reset()
                     return self.plan(actor)
+                if p.get("conflict"):raise Error(p["conflict"])
                 if act!="activate" or not p["bound"] or d.get("policy")!=p["policy"] or (
                         "hideAuto" in d and d["hideAuto"]!=p["hideAuto"]):
                     raise Error(CHANGED)
@@ -407,6 +409,7 @@ class MatchRoom:
         game=self.check()
         row=vault.conversation(dict(actor=actor,action="lookup-target"),actor,lambda:False)
         if not row.get("ok") or row.get("provider") not in cards.IDLE:raise Error("请先绑定局外专用对话。")
+        if row.get("conflict"):raise Error(row["conflict"])
         if row["target"]==game["target"] and vault._family(row["provider"])==vault._family(game["provider"]):
             raise Error("不能让详细分析与局内对话共用一个目标。")
         c=cards.info(actor,row["provider"],row["target"])

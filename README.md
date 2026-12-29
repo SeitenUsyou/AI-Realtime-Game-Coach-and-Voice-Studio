@@ -24,7 +24,7 @@ Windows companion for League of Legends · Chinese Hex Coach · English and Chin
 
 After nearly a decade away from MOBAs, I got flamed in my first match back. I wanted someone patient beside me. When three augments come up, help me read them. When I have a moment to look over, explain the trade-offs.
 
-Hex Coach is the Chinese-language companion for ARAM Mayhem. Public release 0.6.0 brings the 3.8.2 r12 coach to Windows. **Read cards locally and browse the champion handbook without signing in.** Connect your own services if you want AI answers or a character voice.
+Hex Coach is the Chinese-language companion for ARAM Mayhem. Public release 0.6.1 brings the 3.8.2 r12.2 coach to Windows. **Read cards locally and browse the champion handbook without signing in.** Connect your own services if you want AI answers or a character voice.
 
 ![A simulated three-card choice and the manual confirmation controls in Hex Coach](docs/hex.png)
 
@@ -44,6 +44,12 @@ Playing Vladimir with Malphite? Follow from the side when his ultimate connects.
 Open 实战 → 阵容与难点 for setups, fallback plans and enemy combos. In 标记难点, select a skill to prioritize the next time you face it. The public coach uses visible match state and bundled skill descriptions. It does not query other players' histories or claim to know enemy cooldowns.
 
 If you use Codex, choose a separate model and reasoning effort for each room in 设置 → 回答与连接. The list comes from the signed-in client. Changes take effect on the next new turn. Match sync is silent. Turn the optional roster briefing off under 语音输出.
+
+## Separate conversations for each character
+
+In 设置 → 回答与连接, open 绑定局内对话 to reserve a match thread. Select 连接局外对话 for a second thread. The lobby can follow the match character or use a different one. Switching back restores the saved ID without resending the character brief. A new character starts with a blank target. If older bindings overlap, assign a new ID or remove the extra local binding. The original thread stays intact.
+
+Level warnings use one sentence. The enemy-alert switch also mutes level, item and respawn notices. You can still read the matchup advice on the second screen.
 
 ## Screenshots and costs
 

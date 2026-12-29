@@ -71,7 +71,7 @@ def main():
 
         assert get("health")["ok"]
         state = get("state")
-        assert (state["edition"], state["coach_revision"]) == ("Hex", 12)
+        assert (state["edition"], state["coach_revision"], state["coach_patch"]) == ("Hex", 12, 2)
         defaults = state["cfg"]
         assert not defaults["bridge_enabled"] and not defaults["save_shots"] and not defaults["auto_enabled"]
         assert defaults["send_images"] == "game" and not defaults["auto_no_images"]

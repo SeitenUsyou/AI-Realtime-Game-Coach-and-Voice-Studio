@@ -250,7 +250,7 @@ class Voice:
                 self.gen+=1
 
     def _stale_reason(self, q):
-        if q.get("src") in ("阵容配合","敌方技能") and q.get("match_epoch") is not None:
+        if q.get("src") in ("阵容配合","敌方技能","盯对手") and q.get("match_epoch") is not None:
             snap=coach.state or {}
             if not coach.playing or not snap or snap.get("me",{}).get("dead"):
                 return "已阵亡或局面已结束"
@@ -260,6 +260,11 @@ class Voice:
             if guard.get("slot") and guard["slot"] not in cfg.get("hard_skills",{}).get(guard["id"],[]):return "已取消难点"
             if guard.get("id") and not any(p["id"]==guard["id"] and not p.get("dead")
                     for p in snap.get(guard.get("side","enemies"),[])):return "该英雄已不在场"
+            if guard.get("watch"):
+                target=next((p for p in snap["enemies"] if p["id"]==guard["id"]),None)
+                if not target:return "目标已离场"
+                items={item["n"] for item in coach.watch.bigs(target)}
+                if not coach.watch._valid(guard["watch"],target,snap["me"],items):return "对手的局面已经变化"
             if coach.comparing(snap):return "先比较强化"
             if any(v.get("trigger") in ("ask","augment") and not v.get("void") and not v.get("answered")
                    for v in [bridge.cur or {},*list(bridge.pending)]):return "主动提问优先"
@@ -1279,6 +1284,10 @@ class Coach:
                 w.waiting=[x for x in w.waiting if x["kind"]!="back"]
         # 老提醒的六级事件由新队列统一处理，避免重复念，同一局最多保留一次开场说明。
         w.waiting=[item for item in w.waiting if item["kind"]!="six"]
+        if not cfg.get("enemy_alerts",True) or not cfg.get("voice_enabled",True):
+            w.waiting.clear()
+            w.cues.pending.clear()
+            self.practice.pending=self.practice.drill=None
         if not cfg.get("voice_enabled",True) or not voice.free() or time.monotonic()<self.opening_until:
             return
         t=s["t"]
@@ -1287,6 +1296,10 @@ class Coach:
             return
         if self.comparing(s):return
         if cfg.get("enemy_alerts", True) and s["me"].get("id"):
+            # One short notice for simultaneous level-ups. Retain all detail in the sidebar.
+            for cid,evt in list(w.cues.pending.items()):
+                if evt["kind"]=="six" and (evt["at"]-self.practice.six_notice<7 or t-evt["at"]>7):
+                    w.cues.pending.pop(cid,None)
             cue=w.cues.choose(w,t,cfg.get("freq","标准"),s["me"]["dead"])
             immediate=self.practice.danger_line(s)
             if immediate and cue and cue["kind"]=="six" and cue["id"]==immediate["id"]:cue=immediate
@@ -1296,6 +1309,9 @@ class Coach:
                 if (threat.get("k",0)-threat.get("d",0)<3
                         and ("partner" not in self.practice.seen or t-self.practice.last<7)):cue=None
             if cue:
+                if cue["kind"]=="six":
+                    target=next(p for p in s["enemies"] if p["id"]==cue["id"])
+                    cue["text"]=match_focus.level_notice(data,target)
                 if cue["kind"]=="intro":
                     risk=next((r for r in board["risks"] if not r["dead"] and r["id"]==cue["id"]),None)
                     if risk and (risk["marked"] or risk["specific"]):
@@ -1307,6 +1323,8 @@ class Coach:
                     self.event(cue["text"],"enemy")
                     w.log=(w.log+[cue["text"]])[-5:]
                     if cue["kind"]=="six":
+                        self.practice.six_notice=t
+                        w.cues.pending={k:v for k,v in w.cues.pending.items() if v["kind"]!="six"}
                         w.told[cue["id"]+"|ult"]=t
                         self.practice.pending=None
                     drill=self.practice.drill
@@ -1337,10 +1355,16 @@ class Coach:
                     self.practice.ack(item,t)
                     w.last_said=t
                 return
+        if not cfg.get("enemy_alerts",True):return
         a = w.next(t, cfg.get("freq", "标准"), s["me"]["dead"])
         if not a:return
         text = a["text"]
-        if voice.say(text, 2, "盯对手", topic="enemy", mood=voice_moods.enemy_tone(a["kind"],text) if voice_moods else "", limit=70):
+        if a["kind"]=="ahead":
+            target=next((p for p in s["enemies"] if p["id"]==a["id"]),None)
+            if not target or t-self.practice.six_notice<12:return
+            text=match_focus.level_notice(data,target,int(a["what"]))
+        if voice.say(text, 2, "盯对手", topic="enemy", mood=voice_moods.enemy_tone(a["kind"],text) if voice_moods else "", limit=70,
+                     match_epoch=bridge.epoch,until=time.monotonic()+7,cue_guard=dict(id=a["id"],session=self.practice.token,watch={k:a[k] for k in ("kind","id","what")})):
             self.event(a["text"], "enemy")
             w.said(a, s["t"])
         else:
@@ -2026,6 +2050,7 @@ class LinkedRoom:
             raise conversation_link.RelayError("角色或局内状态已变化，未连接。")
         target=coach_keys.conversation(dict(action="lookup-target",actor=actor),actor,lobby_blocked)
         if not target.get("ok"):raise conversation_link.RelayError(target["message"])
+        if target.get("conflict"):raise conversation_link.RelayError(target["conflict"])
         if not target.get("revision"):return dict(ok=True,actor=actor,bound=False)
         value=dict(ok=True,bound=True,actor=actor,provider=target["provider"],target=target["target"],
                    alias=target["alias"],revision=target["revision"],voices=[],default="")
@@ -2509,6 +2534,7 @@ def api_state() -> Dict[str, Any]:
     out=coach.view()
     out["key_store_version"]=1
     out["coach_revision"]=12
+    out["coach_patch"]=2
     out["room_models"]={room:cfg.get(room+"_gpt",{}) for room in ("match","lobby")}
     out["speech_access"]=speech_access.status()
     out["edition"]="Hex"

@@ -265,7 +265,7 @@ def profile(data, actor, blocked):
         return dict(ok=False,message="无法读写此 Windows 用户的本机音色绑定。未改用明文文件。")
 
 
-# One default conversation per out-of-game role. No dialog body, authorization or key here.
+# One independent conversation for each role and room. No dialog body, authorization or key here.
 _WEB={"chatgpt":"https://chatgpt.com/c/","gemini":"https://gemini.google.com/app/","claude":"https://claude.ai/chat/"}
 _CLI=("codex-local","codex-live","neon","opus","claude-code")
 
@@ -288,16 +288,24 @@ def _family(provider):
     if provider in ("codex-live","codex-local"):return "codex"
     return provider
 
-def _different_room(fields,match):
-    # Check only the seven coach slots. Never enumerate accounts or conversation history.
-    if fields["provider"] not in _CLI:return
-    prefix=TARGET+("conversation/" if match else "game-conversation/")
-    for name in ("gpt","gemini","claude","grok","deepseek","kimi","qwen"):
-        raw=_STORE.read(prefix+name)
-        if not raw:continue
-        other=_destination(json.loads(raw.decode("ascii")))
-        if (fields["target"]==other["target"] and _family(fields["provider"])==_family(other["provider"])):
-            raise Unavailable("该对话已用于"+("局外" if match else "局内")+"。请为局内和局外选两条不同的对话。")
+_ROOM_ROLES=("gpt","gemini","claude","grok","deepseek","kimi","qwen")
+
+def _room_conflict(fields, match, actor):
+    # Inspect only the coach's known slots. No session enumeration or provider access.
+    for game in (not match,match):
+        if game and fields["provider"] not in _CLI:continue
+        prefix=TARGET+("game-conversation/" if game else "conversation/")
+        for name in _ROOM_ROLES:
+            if game==match and name==actor:continue
+            raw=_STORE.read(prefix+name)
+            if not raw:continue
+            other=_destination(json.loads(raw.decode("ascii")))
+            if fields["target"]!=other["target"] or _family(fields["provider"])!=_family(other["provider"]):continue
+            if game!=match:
+                return "该对话已用于"+("局内" if game else "局外")+"。请为局内和局外选两条不同的对话。"
+            return "该对话已绑定给另一角色。请换一条对话，或先解除原角色的本机绑定。"
+    return ""
+
 
 def conversation(data,actor,blocked,*,match=False):
     try:
@@ -317,7 +325,13 @@ def conversation(data,actor,blocked,*,match=False):
             rev=row.get("revision","")
             if raw and (row.get("actor")!=actor or not REV.fullmatch(rev)):raise ValueError()
             if action=="lookup-target":
-                return dict(ok=True,revision=rev,**(_destination(row) if raw else {}))
+                result=dict(ok=True,revision=rev)
+                if raw:
+                    fields=_destination(row)
+                    result.update(fields)
+                    conflict=_room_conflict(fields,match,actor)
+                    if conflict:result["conflict"]=conflict
+                return result
             if rev!=data["revision"]:
                 raise Unavailable("另一窗口已更改该角色的绑定，请重新打开后核对。")
             if action=="unbind-target":
@@ -327,7 +341,8 @@ def conversation(data,actor,blocked,*,match=False):
                 return dict(ok=True,revision="",message="已解除本机绑定，原对话保留。")
             fields=_destination(data)
             if match and fields["provider"] not in ("codex-local","neon","opus","claude-code"):raise ValueError()
-            _different_room(fields,match)
+            conflict=_room_conflict(fields,match,actor)
+            if conflict:raise Unavailable(conflict)
             for k in SLOTS:
                 secret=_read(k).get("key")
                 if secret and (secret in fields["alias"] or secret in fields["target"]):

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.1
+
+- 各角色的局内和局外目标分别保存。局外面板顶部可切换角色。发现旧版重复绑定时会提示换目标，保留原对话。等级变化改为一句短提醒。
+- Each character now has distinct match and lobby targets. Switch characters at the top of the lobby panel. Overlapping older bindings pause until resolved. No chat is deleted. Level cues now fit in one sentence.
+
+- 海斗 3.8.2 r12.2 统一了「敌方技能与个人难点」开关。关闭后，等级差、装备变化和复活提醒一并停止。已经排队的内容会在合成和播放前检查对局、目标和当前状态。主动提问或比较强化优先。副屏仍保留配合建议。
+- Hex Coach r12.2 now applies the enemy-alert switch to level, equipment and respawn reminders. Before synthesis and playback, the coach rechecks the match, the target and the condition behind each message. Questions and card comparisons take priority. On-screen guidance stays available.
+
 ## 0.6.0
 
 **海斗副屏成为 Windows 默认入口。** 全部解压，双击 01 进入中文海斗，双击 05 打开双语模拟和配音工作台。无需登录即可用 F7 在本机识别强化，核对后手动确认或撤销。未加入排位陪练。

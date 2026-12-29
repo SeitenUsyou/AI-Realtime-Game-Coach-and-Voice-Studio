@@ -2241,7 +2241,7 @@ function linkPanel(dialog){
       if(!linkRev)return;
       const x=await localKeys({action:"unbind-target",actor:owner,revision:linkRev});
       if(!x.ok)return;
-      linkRev="";previous="";id.value=alias.value=list.value="";change();
+      linkRev="";previous=ownerConflict="";id.value=alias.value=list.value="";change();
       forget.hidden=true;bindStatus.textContent="已解除本机绑定，原对话仍保留。";
       invalidatePlan();
     }catch(e){bindStatus.textContent=errorText(e);}
@@ -2258,7 +2258,36 @@ function linkPanel(dialog){
     }catch(e){if(seq===deskSeq)note.textContent=setupNote.textContent=errorText(e);}
     finally{if(seq===deskSeq){deskSending=false;syncLock(false);}}
  });
- let linkRev="",previous="",changed=false,autosave=0,saves=Promise.resolve(),available=false;
+ const modeActor=S.chat_audio?.actor||"follow";
+ const chooseActor=h("select",{id:"deskActor","aria-label":"局外角色"},h("option",{value:"follow",selected:modeActor==="follow"},"跟随局内 · "+roleTitle(S.cfg.char_id)),
+    (chars||[]).map(x=>h("option",{value:x.id,selected:modeActor===x.id},x.name)));
+ chooseActor.onchange=async()=>{
+    const next=chooseActor.value;
+    chooseActor.value=modeActor;
+    if(next===modeActor||dialog.roleSwitch||deskSending||chatBusy)return;
+    if(S.lobby_chat.blocked||S.live||!S.chat_audio)return;
+    if(recordSource||draft.value.trim()||S.lobby_chat.busy||liveLink?.busy){
+        bindStatus.textContent="请先处理草稿和录音，等当前消息结束后再切换。";return;
+    }
+    const actual=next==="follow"?S.cfg.char_id:next;
+    if((liveLink||S.lobby_chat.on||S.chat_audio.active||S.chat_audio.authorized)&&
+        !confirm("切换后将结束当前局外连接。"+(actual!==owner?"新角色的云端语音需单独授权。":"")+"各角色的对话和设定都会保留。"))return;
+    const panel=chooseActor.closest("#toolLink");
+    clearTimeout(autosave);dialog.roleSwitch=true;panel.inert=true;
+    try{
+       await stored;await saveTarget();
+       if(!dialog.open||!panel.isConnected||owner!==S.lobby_chat.role||S.lobby_chat.blocked)return;
+       if(liveLink)await disconnectRoom();
+       const {mode,output,preset}=S.chat_audio;
+       await chatCall("voice-options",{options:{mode,output,preset,actor:next}});
+       if(!dialog.open||!panel.isConnected)return;
+       if(S.chat_audio?.actor!==next||S.lobby_chat.role!==actual)throw Error(roomAlert||"角色未切换。请检查局外语音设置。");
+       dialog.removeEventListener("close",closeSave);
+       deskSeq++;cancelDictation();invalidatePlan();dialog.refreshActor();
+    }catch(e){bindStatus.textContent=errorText(e);}
+    finally{dialog.roleSwitch=false;panel.inert=false;}
+ };
+ let linkRev="",previous="",changed=false,autosave=0,saves=Promise.resolve(),available=false,ownerConflict="";
  forget.hidden=true;
  const stored=localKeys({action:"lookup-target",actor:owner}).then(r=>{
    if(!bindStatus.isConnected||owner!==S.lobby_chat.role)return;
@@ -2269,7 +2298,8 @@ function linkPanel(dialog){
        provider.value=r.provider;id.value=r.target;alias.value=r.alias;change();
      }
    }
-   bindStatus.textContent=linkRev?"已绑定 · "+ownerName+"，重新打开自动填入。":"为 "+ownerName+" 填入完整 ID 即可。";
+   ownerConflict=r.conflict||"";
+   bindStatus.textContent=ownerConflict||(linkRev?"已绑定 · "+ownerName+"，重新打开自动填入。":"为 "+ownerName+" 填入完整 ID 即可。");
  }).catch(e=>{bindStatus.textContent=errorText(e);});
  function saveTarget(){
    clearTimeout(autosave);
@@ -2281,7 +2311,8 @@ function linkPanel(dialog){
       await stored;
       if(!available||!remember.checked||stamp===previous||owner!==S.lobby_chat.role)return;
       const r=await localKeys({action:"bind-target",actor:owner,provider:p,target,alias:a,revision:linkRev});
-      previous=stamp;linkRev=r.revision;forget.hidden=false;
+      if(!bindStatus.isConnected)return;
+      ownerConflict="";previous=stamp;linkRev=r.revision;forget.hidden=false;
       bindStatus.textContent="已绑定 · "+ownerName+"，下次自动带入。";
       invalidatePlan();
    }).catch(e=>{bindStatus.textContent="未完成绑定 · "+errorText(e);});
@@ -2308,6 +2339,7 @@ function linkPanel(dialog){
        const target=dest();
        changed=true;
        await saveTarget();
+       if(ownerConflict)throw Error(ownerConflict);
        if(!dialog.open||owner!==S.lobby_chat.role||!linkRev||previous!==JSON.stringify([provider.value,target,alias.value.trim()]))
           throw Error("请先核对绑定是否已保存。");
        dialog.addEventListener("close",()=>{connectRoom().catch(e=>notify(errorText(e)));},{once:true});
@@ -2398,7 +2430,10 @@ function linkPanel(dialog){
     const seq=++deskSeq;
     try{
       const target=dest(),text=draft.value.trim(),who=provider.value;
-      saveTarget();
+      await stored;await saveTarget();
+      if(seq!==deskSeq||!dialog.open||S.lobby_chat.blocked||owner!==S.lobby_chat.role||dialog.roleSwitch)return;
+      if(ownerConflict)throw Error(ownerConflict);
+      if(remember.checked&&(!linkRev||previous!==JSON.stringify([who,target,alias.value.trim()])))throw Error("当前角色未绑定到这个目标。请先核对上方提示。");
       if(!text)throw Error("先输入一条消息。");
       if(!check.hidden&&!idle.checked)throw Error("请确认这个对话空闲。");
       if(recordSource)throw Error("请先处理或丢弃录音。");
@@ -2420,7 +2455,7 @@ function linkPanel(dialog){
     finally{if(seq===deskSeq){deskSending=false;syncLock(false);idle.checked=false;}}
  },".primary");
  function syncLock(value){
-    for(const e of [provider,alias,id,list,save,remove,send,draft,copy,probe,openRole,remember,forget,inspect,keep,waitID,drop,create])e.disabled=value;
+    for(const e of [chooseActor,provider,alias,id,list,save,remove,send,draft,copy,probe,openRole,remember,forget,inspect,keep,waitID,drop,create])e.disabled=value;
     recording.hidden=value;
  }
  list.onchange=()=>{
@@ -2431,7 +2466,7 @@ function linkPanel(dialog){
  provider.onchange=()=>{changed=true;id.value="";alias.value="";list.value="";change();bindStatus.textContent="填写完整 ID 后将更新 "+ownerName+" 的绑定。";};
  id.oninput=()=>{setupNote.hidden=true;idle.checked=false;list.value="";if(answer.textContent||draft.value||recordSource)change();};
  rebuild();change();
- return h(".toolBody",{id:"toolLink","data-owner":owner},h("h3",0,"指定对话 · "+ownerName),list,provider,deskModel,hint,id,
+ return h(".toolBody",{id:"toolLink","data-owner":owner},h(".chatRole",0,h("label",{for:"deskActor"},"局外角色"),chooseActor),h("p.chatNote",{id:"deskOwner"},"正在为 "+ownerName+" 设置对话。各角色单独保存，切换不会发送消息。"),list,provider,deskModel,hint,id,
      h(".chatControls",0,alias,save,remove),
      h(".chatControls.linkAuto",0,h("label",0,remember," 默认绑定给 "+ownerName),forget,probe),
      h("p.chatNote",0,bindStatus),sessionTools,setupNote,h(".chatControls",0,openRole),
@@ -2539,7 +2574,14 @@ async function openDesk(page=0){
  if(S?.lobby_chat?.blocked)return notify("仅在局外使用。");
  const d=$("toolsDialog");
  if(d.open)return;
+ await loadCharacters();
+ if(d.open||S.lobby_chat?.blocked||S.live)return;
+ d.roleSwitch=false;
  const sections=[linkPanel(d),filePanel(d),songPanel()];
+ d.refreshActor=()=>{
+    const next=linkPanel(d);
+    sections[0].replaceWith(next);sections[0]=next;show(0);next.parentElement.scrollTop=0;
+ };
  const buttons=["指定对话","保存语音","整曲检查"].map((t,i)=>studioButton("pickTool"+i,t,()=>show(i)));
  function show(i){
    if(deskSending)return;
@@ -2549,16 +2591,16 @@ async function openDesk(page=0){
  d.replaceChildren(h(".chatTitle",0,h("h2",0,"声音与对话"),studioButton("closeDesk","关闭",()=>d.close())),
      h(".chatBody",0,h(".deskTabs",0,buttons),sections));
  d.onclose=()=>{
-    deskSeq++;cancelDictation();deskSending=false;deskSync=null;folderHandle=null;d.replaceChildren();
+    d.refreshActor=null;deskSeq++;cancelDictation();deskSending=false;deskSync=null;folderHandle=null;d.replaceChildren();
     fromStudio("/api/conversation",{action:"cancel"}).catch(()=>{});
  };
- show(Number.isInteger(page)&&page>=0&&page<3?page:0);d.showModal();
+ show(Number.isInteger(page)&&page>=0&&page<3?page:0);d.showModal();sections[0].parentElement.scrollTop=0;
 }
 function syncStudio(d){
  const dlg=$("toolsDialog");
  if(!dlg.open)return;
  if(d.lobby_chat?.blocked||d.live){dlg.close();return;}
- if($("toolLink")?.dataset.owner!==d.lobby_chat.role){dlg.close();notify("角色已切换，请重新打开指定对话。");return;}
+ if(!dlg.roleSwitch&&$("toolLink")?.dataset.owner!==d.lobby_chat.role){dlg.close();notify("角色已切换，请重新打开指定对话。");return;}
  if(deskSync)deskSync(d.cloud_clips);
 }
 function voiceWorkshop(c){
@@ -3743,7 +3785,7 @@ function syncCfg(){
  $("billAdmin")?.blockCheck();
  const blocked=!!(S.live||S.lobby_chat?.blocked);
  for(const e of $("set").querySelectorAll("[data-quiet]"))e.disabled=blocked;
- const msg=blocked?"对局期间暂不可用。":"指定 Codex、Gemini 或 Claude 的对话，打字或用语音输入。";
+ const msg=blocked?"对局期间暂不可用。":roleTitle(S.lobby_chat?.role)+" · 每个角色单独绑定，可跟随局内或独立选择。";
  if($("connectHint").textContent!==msg)$("connectHint").textContent=msg;
  const g=S.bridge?.gpt||{};
  const t=g.account===true?"账号已核实。"+(g.ready?"服务已就绪。":"请等待服务连接。"):g.login===true?"有本机登录记录，服务连接另行核实。":"使用 ChatGPT 登录后，教练与指定对话可调用本机 Codex。";
@@ -3755,7 +3797,7 @@ const gamePost=(action,actor,data={},ms=12000)=>fromStudio("/api/game-chat",{act
 let matchUI=null;
 function gameSummary(d){
  const g=d.game_chat;
- if(!g?.enabled)return "开局静默同步一次，F6 和局内聊天发到同一条专用对话。";
+ if(!g?.enabled)return roleTitle(d.cfg.char_id)+" · 每个角色单独绑定。F6、F7 和局内聊天发到同一条对话。";
  if(!d.cfg.bridge_enabled)return "已绑定 · AI 回答已关闭";
  if(!g.ready)return g.note||"请在局外核对当前角色的绑定";
  return roleTitle(g.actor)+" · "+g.label+" · "+(g.busy||g.note||"已绑定，等待开局");
@@ -3871,7 +3913,7 @@ async function openGameDialog(){
    inspect.title="检查上方 ID 对应的对话是否可以只读续接，不发消息。";
    tools.replaceChildren(service,inspect,create);
    const info=h("div.gameGrid",0,h("label",0,"局内角色",actor),h("label",0,"登录平台",provider));
-   const note=h("p.gameHelp",0,"局内用新建的空闲对话，与局外分开。开局静默同步，阵亡不问局内角色。启用详细分析后，本局数据与局内 GPT 回复会随选中事件发往已确认的局外专用对话，保留在其历史中并使用额度。");
+   const note=h("p.gameHelp",0,"每位角色单独绑定一条局内对话，切回自动恢复，与局外分开。开局静默同步，阵亡不问局内角色。启用详细分析后，本局数据与局内 GPT 回复会随选中事件发往已确认的局外专用对话，保留在其历史中并使用额度。");
    const extra=h("div.stack",{id:"gameReview"});
    const row=h(".gameLine",0,bind);
    if(p.bound)row.append(studioButton("gameUnbind","解除本机绑定",()=>{if(confirm("只移除本机局内目标，不删除原对话或已发设定。确认解除？"))act(()=>gamePost("unbind",p.actor,{revision:p.revision,checked:true}),"正在解除…");}));
@@ -3894,7 +3936,7 @@ async function openGameDialog(){
       try{
         const res=await put("char_id",id);
         if(!res?.ok){actor.value=u.actor;throw Error(res?.message||"未切换角色。");}
-        u.actor=id;extra.hidden=true;uuid.value=alias.value="";bind.disabled=true;
+        u.actor=id;u.fresh=null;extra.hidden=true;uuid.value=alias.value="";bind.disabled=true;
         return await gamePost("plan",id);
       }finally{u.switching=false;}
    },"正在切换局内语音角色…");
@@ -3903,12 +3945,13 @@ async function openGameDialog(){
       hint.textContent=links[provider.value][1];
       tools.hidden=provider.value!=="codex-local";
       inspect.disabled=keep.disabled=waitID.disabled=!uuid.value.trim();keepLine.hidden=matchModel.hidden=tools.hidden;
-      bind.disabled=!!same;extra.hidden=!same;
+      bind.disabled=!!same;extra.hidden=!same||!!p.conflict;
+      if(same&&p.conflict){say(p.conflict,true);return;}
       bind.classList.toggle("primary",!same);
       say(!same?"保存目标只写本机，下一步核对发送内容。":p.active?"当前角色的局内绑定已生效，已有设定不会重复发送。":"目标已保存。请核对角色、对话和发送范围。");
    };
    uuid.oninput=alias.oninput=provider.onchange=changed;changed();
-   if(!p.bound)return;
+   if(!p.bound||p.conflict)return;
    const r=p.role,uncertain=r.other||["sent","uncertain"].includes(r.state);
    const draft=u.fresh?.id===p.target&&u.fresh.actor===p.actor&&r.state==="new"&&!r.rev?u.fresh.suffix:null;
    u.fresh=null;
@@ -4008,7 +4051,7 @@ function renderSettings(){
     h("button",{id:"cloudOff",hidden:!v.cloud_armed,on:{click:()=>authorizeVoice(true)}},"撤销教练授权")),
   h("p.wide.dim",{id:"cloudNote",role:"status"})
  ]:null;
- d.replaceChildren(h(".row.setTop",0,h("h2",0,"教练设置",h("span.faint",0,"v"+S.ver+(S.coach_revision===COACH_UI_REVISION?" · r12 海斗公开版":" · 请重启教练"))),h("span.faint",{id:"setMsg",role:"status"},"修改即时保存"),h("button.danger",{id:"cfgExit","aria-haspopup":"dialog",on:{click:askQuit}},"关闭教练"),h("button.primary",{id:"cfgDone",on:{click:()=>d.close()}},"完成")),cfgNav(),
+ d.replaceChildren(h(".row.setTop",0,h("h2",0,"教练设置",h("span.faint",0,"v"+S.ver+(S.coach_revision===COACH_UI_REVISION&&S.coach_patch===2?" · r12.2 海斗公开版":" · 请重启教练"))),h("span.faint",{id:"setMsg",role:"status"},"修改即时保存"),h("button.danger",{id:"cfgExit","aria-haspopup":"dialog",on:{click:askQuit}},"关闭教练"),h("button.primary",{id:"cfgDone",on:{click:()=>d.close()}},"完成")),cfgNav(),
  group("answer","ai","回答与连接",
 
  h(".wide.row.wrap.callout",0,h(".g",0,h("b",0,"局内专用对话"),h("p",{id:"matchSummary"},gameSummary(S))),cfgShortcut("bindMatch","绑定局内对话",openGameDialog,".primary")),
