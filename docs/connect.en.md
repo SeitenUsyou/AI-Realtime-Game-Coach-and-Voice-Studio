@@ -2,10 +2,24 @@
 
 [中文](connect.md) · [Full manual](manual.en.md) · [Home](../README.md)
 
+## Hex Coach · 01
+
+Use a virtual environment on Windows x64 with Python 3.11 or 3.13. The second command runs an offline check. Only the last one starts the coach.
+
+```powershell
+python -m pip install -r requirements-hex.txt
+python -I -B -X utf8 tools/check_hex.py
+python run.py --hex
+```
+
+`hex/lol_coach_pro_v3.py` serves requests and manages queues. The UI is `hex/coach_v3/ui.html`. Card recognition lives in `card_reader.py`, conversations in `match_chat.py` and `conversation_link.py`, and playback, devices and speech consent in `hex/voice_v2`. Source users can run `python tools/build_dictation.py` to build the optional Windows dictation helper. Packaging builds its own copy. Review [capture and fees](manual.en.md) before testing live.
+
+## Bilingual workbench · 05
+
 The core is Python 3.10+ and the standard library. The page is plain HTML, CSS and JavaScript without a build step.
 
 ```sh
-python run.py                                      # the workbench
+python run.py --studio                             # the workbench
 python -B -m unittest discover -s tests -v         # all tests, no game or GPU needed
 node --check web/app.js && node --check web/words.js && node --check web/prep.js
 ```

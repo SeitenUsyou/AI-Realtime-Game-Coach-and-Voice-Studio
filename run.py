@@ -1,4 +1,4 @@
-"""AI Realtime Game Coach and Voice Studio (AI娘). Python 3.10+, standard library only."""
+"""AI Realtime Game Coach and Voice Studio (AI娘). Hex Coach on Windows, portable studio with --studio."""
 import argparse
 import json
 import mimetypes
@@ -280,5 +280,31 @@ def main():
             pass
 
 
+def launch():
+    # Explicit legacy switches still start the workbench or the requested setup utility.
+    args = sys.argv[1:]
+    if "--studio" in args and "--hex" in args:
+        raise SystemExit("Choose --hex or --studio, not both.")
+    if "--hex" in args or (not args and os.name == "nt"):
+        import importlib.util
+        if "--hex" in args:
+            sys.argv.remove("--hex")
+        code = HOME / "hex"
+        sys.path.insert(0, str(code))
+        spec = importlib.util.spec_from_file_location("hexcoach", code / "lol_coach_pro_v3.py")
+        program = sys.modules[spec.name] = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(program)
+        except ModuleNotFoundError as exc:
+            if getattr(sys, "frozen", False):
+                raise SystemExit(f"Missing module {exc.name}. Please check your release download.") from None
+            raise SystemExit(f"Missing module {exc.name}. Run python -m pip install -r requirements-hex.txt "
+                             "or use python run.py --studio") from None
+        return program.main()
+    if "--studio" in args:
+        sys.argv.remove("--studio")
+    return main()
+
+
 if __name__ == "__main__":
-    main()
+    launch()

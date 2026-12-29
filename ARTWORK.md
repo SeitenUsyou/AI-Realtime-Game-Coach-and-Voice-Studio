@@ -1,6 +1,6 @@
 # Artwork · 图片说明
 
-**From version 0.2.0** the logo (`web/mark.svg`), the cover (`docs/cover.png`), the screenshots and the animations were made for this project and are covered by the [MIT license](LICENSE). Screenshots show the simulated match with invented champions. No game artwork is included.
+**From version 0.2.0** the logo (`web/mark.svg`), the cover (`docs/cover.png`), the screenshots and the animations were made for this project and are covered by the [MIT license](LICENSE). Workbench screenshots show a simulated match with invented champions. docs/hex.png shows a synthetic card-reading test and text labels without shipped game images. No game artwork is included.
 
 **Sample voices** in the web demo are synthetic and were designed from text descriptions, see [demo/voice](demo/voice/README.md).
 
@@ -10,7 +10,7 @@ You can show your own picture on the page: put it in `theme/banner.jpg`. It stay
 
 ---
 
-**从 0.2.0 起**，标志、封面、截图和动图都是为本项目制作的，按 [MIT](LICENSE) 许可使用。截图里是模拟对局和虚构英雄，不含游戏美术素材。
+**从 0.2.0 起**，标志、封面、截图和动图都是为本项目制作的，按 [MIT](LICENSE) 许可使用。工作台展示模拟对局和虚构英雄。docs/hex.png 是海斗模拟读牌界面，不含游戏美术素材。
 
 网页演示里的**示例声音**是按文字描述合成的，说明见 [demo/voice](demo/voice/README.md)。
 

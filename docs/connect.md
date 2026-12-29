@@ -2,10 +2,24 @@
 
 [English](connect.en.md) · [完整说明书](manual.md) · [返回首页](../README.zh-CN.md)
 
+## 海斗 · 01
+
+Windows x64 建议使用 Python 3.11 或 3.13。在虚拟环境中安装依赖，运行离线自检。实际启动命令放在最后一行。
+
+```powershell
+python -m pip install -r requirements-hex.txt
+python -I -B -X utf8 tools/check_hex.py
+python run.py --hex
+```
+
+`hex/lol_coach_pro_v3.py` 负责服务和排队，`hex/coach_v3/ui.html` 是浏览器界面。识别由 `card_reader.py` 处理，`match_chat.py` 和 `conversation_link.py` 管理对话，`hex/voice_v2` 处理设备、授权和播放。源码版可选用 `python tools/build_dictation.py` 构建 Windows 听写助手。发布包会单独编译它。实战截屏和费用见[使用说明](manual.md)。
+
+## 双语工作台 · 05
+
 主程序只用 Python 3.10+ 标准库。页面是普通的 HTML、CSS 和 JavaScript，不需要构建。
 
 ```sh
-python run.py                                      # 打开工作台
+python run.py --studio                             # 打开工作台
 python -B -m unittest discover -s tests -v         # 全部测试，不需要游戏或显卡
 node --check web/app.js && node --check web/words.js && node --check web/prep.js
 ```

@@ -2,7 +2,36 @@
 
 [中文](manual.md) · [Beginner guide](start.en.md) · [For developers](connect.en.md) · [Home](../README.md)
 
-Everything the program does: each page, each button, when each cue appears, where data goes and what is not possible yet. If you only want to get going, the [beginner guide](start.en.md) is enough.
+## Hex Coach · 01
+
+**Check what leaves the computer first.** Extract on Windows and open launcher 01. The browser panel defaults to 127.0.0.1 port 9894. It reads the local Live Client Data API and ships champion and augment references for 16.24.1. New patches may affect results. AI replies, automatic questions, detailed analysis and local screenshot retention start off. Local card recognition needs no account.
+
+### Controls and capture
+
+- **F7** captures the game view. Wait until all three cards are visible. Check the candidates, make your choice in-game, then click the card on the panel to record it. Click again to undo. Changes to the set invalidate stale clicks. Reading alone never confirms a selection.
+- **F6** asks an enabled AI. 设置 → 截图与显示 → 图片发送 defaults to native-resolution game-window capture. Names or chat may appear. Choose card crops only or no images. The automatic-question switch applies only to automatic requests. Retaining the last local image is a separate setting.
+- **F8** toggles audio. Select and test an output. If it disconnects, check captions and select a working device. Caption position is adjustable. Use 关闭教练 to exit.
+
+### Accounts and conversations
+
+1. Connect an installed official client in 设置 → 账号登录. Select the persona separately from the provider. Supply the correct conversation ID for the client. A ChatGPT web URL cannot substitute for a local Codex thread ID.
+2. Use 回答与连接 → 绑定局内对话 (管理局内对话 after linking) for games and 声音与对话 → 指定对话 for the lobby. Reserve two different idle chats. Verify account, role text and data scope before sending the setup once. Existing setups can be marked after checking. Binding alone sends no message.
+3. Choose 连接并保持 before viewing that Codex thread elsewhere. If occupied, use 等待接回. Cancel waiting or let the original process release it normally. A non-sharing process can hold a thread beyond the wait. Avoid typing in both windows and check the thread before retrying an uncertain send.
+4. The dedicated game thread syncs match context silently at the start. Death does not ask an automatic in-game question. Optional lobby reviews can include game replies and respond to personal kills or deaths, epic monsters, aces, confirmed augments and major items. Kills are grouped after about 30 seconds. Events received during writing can be appended. Reading a full review aloud is a separate choice.
+
+5. In 设置 → 回答与连接, use 局内 GPT 模型 and 局外 GPT 模型. Refresh with 刷新列表, choose a model and supported reasoning effort, then click 保存选择. Refreshing reads the current client's model catalog without sending messages or opening chats. The next new turn uses your selection. Reviews follow the lobby room. Choose an image-capable model when sending screenshots.
+6. In a match, open 实战 → 阵容与难点 for setups and recovery options. In 标记难点, select an enemy, then a skill. Click again to remove the local flag. Tips rely on visible match state and bundled descriptions. Skill use and cooldowns are unknown.
+7. Under 设置 → 语音输出, toggle 开局配合简报 for the local roster briefing or 敌方技能与个人难点 for enemy alerts. Questions and card comparisons take priority. Match sync remains silent. Cloud speech sends spoken text to your chosen provider and can incur charges.
+
+### Voices, consent and storage
+
+- Captions and alerts are lightweight. Windows Credential Manager stores cloud keys by default. Bind a voice to a role. When approving speech, leave the remember option selected to keep it until a role change. The same key, model and voice can resume after restarting or returning from captions. Linked chats can use the matching grant for up to 110 characters per reply. Independent lobby voices have their own grant. Changing the role removes its grant. Uncheck the option for one session, or revoke all grants in 设置 → 语音输出. Cloning uploads, cloud transcription and paid review readouts require separate confirmation.
+- Only use recordings you own or have permission to use. Place IndexTTS references next to the program under `voices/<role>/A.wav`, with optional B and C. Role folders are `claude`, `gpt`, `grok`, `gemini`, `deepseek`, `qwen`, `kimi`. The independent service installed with 02 and started with 03 uses port 9886. Stop it in its own console to reclaim resources.
+- Public preferences and review files live under `%LOCALAPPDATA%\AI Game Coach\Hex`. Keep this folder private. Opening lobby news can fetch public feeds. Provider invoices determine actual fees. See [security](../SECURITY.md).
+
+## Bilingual workbench · 05
+
+The numbered chapters, screenshots and APIs below cover launcher 05 and the optional Ollama workbench 04. Neither entry point captures the game screen.
 
 - [1. What this program is for](#1-what-this-program-is-for)
 - [2. How it fits together](#2-how-it-fits-together)
@@ -284,7 +313,7 @@ Optional. Install [Ollama](https://ollama.com), download a model, then start wit
 
 - **Language**: switch between English and Chinese at the top right. Interface, cues, reviews and the Windows voice change together. The first start follows your browser.
 - **Keys**: under "More settings". They only affect keys mentioned by the local AI or a custom feed. Game settings are never touched.
-- **Personal artwork**: create a `theme` folder next to launcher 01 and add `banner.jpg`, `banner.png` or `banner.webp`. It appears above the coach card after a restart and stays on your computer. Use pictures you have the right to use.
+- **Personal artwork**: create a `theme` folder next to launcher 05 and add `banner.jpg`, `banner.png` or `banner.webp`. It appears above the coach card after a restart and stays on your computer. Use pictures you have the right to use.
 
 ## 11. Files and options
 
@@ -293,13 +322,14 @@ Optional. Install [Ollama](https://ollama.com), download a model, then start wit
 | File | Purpose |
 | --- | --- |
 | `00-English-guide.html` | Offline guide with pictures. The Chinese one is next to it |
-| `01-打开工作台.cmd` | Open the workbench. Use this one normally |
+| `01-启动海斗.cmd` | Chinese ARAM Coach |
+| `05-打开工作台.cmd` | Open the workbench. Use this one normally |
 | `02-安装角色引擎.cmd` | Optional: install the character voice engine once |
-| `03-启动角色引擎.cmd` | Start that engine, then open 01 |
-| `04-本地AI工作台.cmd` | Optional: use instead of 01 for local AI |
+| `03-启动角色引擎.cmd` | Start that engine, then open 05 |
+| `04-本地AI工作台.cmd` | Optional: use instead of 05 for local AI |
 | `voices`, `emo_clips`, `theme` | Your own voices and artwork |
 
-**From source**: Python 3.10 or newer, no packages to install. Run `python run.py`.
+**From source**: Python 3.10 or newer, no packages to install. Run `python run.py --studio`.
 
 | Option | Purpose |
 | --- | --- |

@@ -1,15 +1,25 @@
 # Beginner guide
 
-**A coach in your headset while you play League of Legends, and one thing to practise afterwards.** The first line should play within about five minutes. For every button and cue in detail, see the [full manual](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/blob/main/docs/manual.en.md).
+Download the Windows ZIP once. Open 01 for the Chinese ARAM coach or 05 for the bilingual workbench. No account is required to start.
 
 ## 1 Download and open
 
 1. You need 64-bit Windows 10 or 11. Download the [Windows starter kit](https://github.com/SeitenUsyou/AI-Realtime-Game-Coach-and-Voice-Studio/releases/latest/download/AI-Game-Coach-Windows.zip).
-2. Right-click the ZIP and choose **Extract all**. Open the new AI-Game-Coach folder. The files you need start with 00 to 04.
-3. Double-click **01**. A black window opens and stays open while you use the coach. Your browser opens the workbench at [http://127.0.0.1:9897/](http://127.0.0.1:9897/), an address on your own computer.
-4. Switch the language at the top right if needed.
+2. Right-click the ZIP and choose **Extract all**. Open the new AI-Game-Coach folder. The files you need start with 00 to 05.
+3. Start 01 for the live coach or 05 for the bilingual workbench. Launcher 05 opens [the workbench](http://127.0.0.1:9897/) in your browser. Leave its console open while using it.
+4. In 05, switch the language at the top right if needed.
 
 **If Windows shows a warning**, that is because the program is not code-signed. Check that the file came from the project's release page. Section 6 explains how to verify it. If your antivirus reports a threat, stop and tell us.
+
+## 01 Hex Coach
+
+1. Double-click **01-启动海斗** for the Chinese coach. It opens [the local panel](http://127.0.0.1:9894/) by default. Sign-in is optional. Use 关闭教练 to quit the process. Closing a tab may leave it running.
+2. Check 设置 → 截图与显示. AI, automatic questions and local screenshot retention are initially off. **Once AI is enabled, the default image setting sends the game window at native resolution. Player names or chat may be visible.** Set 图片发送 to 不发图 for local card reading without sending images. Disabling retention alone does not block transmission.
+3. Press F7 when all three augments are visible. This captures the game view even in local mode. Check the names and click the chosen card on the coach after choosing in the game. Skip incorrect reads.
+4. For AI, connect your client in 设置 → 账号登录, enable AI answers and press F6. F8 toggles audio. Select an output under 语音输出. Provider charges may apply. The remember option on the paid speech form is preselected. Clear it to approve one session only, or revoke in 语音输出.
+5. For a busy dedicated game thread, go to 设置 → 回答与连接 → 管理局内对话. Try 连接并保持 and then 等待接回. Ask afresh once connected. Old screenshots are not replayed automatically.
+
+**Prefer English or a simulated match?** Use **05-打开工作台**. From section 2 onward these instructions cover the separate workbench. Launcher 04 runs that workbench with Ollama.
 
 ## 2 Hear the coach without starting the game
 
@@ -20,7 +30,7 @@
 
 ![Picture 1. The coach and its buttons on the left, the scoreboard on the right, and what your gold buys, the detailed notes, habit and voice below.](live.en.jpg)
 
-**No sound?** Test the chime, check the volume and make sure the tab is audible. Test and turn playback on again after reconnecting a device or reloading the page. A missing selected output stops playback. Browser speech needs the system default. Use a Windows voice, a character reference or a short alert to pin a device. If no English voice is listed under "Coach voice", press Win + I, open Time & language, then Speech, and add an English voice. Close the black window and open 01 again.
+**No sound?** Test the chime, check the volume and make sure the tab is audible. Test and turn playback on again after reconnecting a device or reloading the page. A missing selected output stops playback. Browser speech needs the system default. Use a Windows voice, a character reference or a short alert to pin a device. If no English voice is listed under "Coach voice", press Win + I, open Time & language, then Speech, and add an English voice. Close the black window and open 05 again.
 
 ## 3 Connect your own match
 
@@ -56,8 +66,8 @@ You can also fill in the form by hand. Kill participation is your kills plus ass
 
 1. Save the recording as a real WAV file named **A.wav** in the folder voices, then actor.
 2. Double-click **02**, read the information and press Y. Wait until it says the installation is complete. This can take long and needs the internet.
-3. Double-click **03** and wait until it says IndexTTS is ready. Then open **01** and choose "actor · reference A".
-4. From then on, open 03 first and then 01.
+3. Double-click **03** and wait until it says IndexTTS is ready. Then open **05** and choose "actor · reference A".
+4. From then on, open 03 first and then 05.
 
 **Is there music or echo in your recording?** Open the Voice studio and scroll down to **Prepare a voice**. It cleans audio or video, cuts it into clips and saves one as a character. Use only your own voice, or a voice whose owner agreed.
 
@@ -74,17 +84,17 @@ Songs with lyrics count as voices and stay, and two people talking at once canno
 
 Read the [model license](https://huggingface.co/IndexTeam/IndexTTS-2.5/blob/main/LICENSE) before you install it.
 
-**Local AI** is optional too. Install [Ollama for Windows](https://ollama.com/download/windows), then use **04** instead of 01. It offers to download a small model of about 1.9 GB.
+**Local AI** is optional too. Install [Ollama for Windows](https://ollama.com/download/windows), then use **04** instead of 05. It offers to download a small model of about 1.9 GB.
 
 ## 6 If something does not work
 
-**The window of 01 closes at once**: open it from the extracted folder, not from inside the ZIP or from a copy on the desktop.
+**The window of 05 closes at once**: open it from the extracted folder, not from inside the ZIP or from a copy on the desktop.
 
 **The page does not open**: go to [the workbench](http://127.0.0.1:9897/) yourself. If an old black window is still open, close it and try again.
 
 **02 stops half way**: check free space and the internet connection, then run 02 again. Finished downloads are reused. If a path is too long, extract the kit to a shorter folder such as D:\Coach.
 
-**"Prepare a voice" does not finish installing**: check the internet connection, make sure about 12 GB are free and click "Download and install" again. To start over, close 01 and delete the folder prep inside runtime.
+**"Prepare a voice" does not finish installing**: check the internet connection, make sure about 12 GB are free and click "Download and install" again. To start over, close 05 and delete the folder prep inside runtime.
 
 **"Prepare a voice" is very slow**: if the page says that the processor does the work, no usable NVIDIA card was found. It will finish, but choose a short part. If you do have such a card, update its driver, delete the folder prep inside runtime and install again.
 
