@@ -72,6 +72,7 @@ import capture
 import hotkeys
 import card_reader
 import watch
+import match_focus
 from studio import lol as public_live
 import secrets
 import refdata
@@ -103,6 +104,8 @@ for d in (DATA_DIR, CACHE_DIR):
 
 
 DEFAULT_CFG: Dict[str, Any] = {
+    "team_intro":True,"hard_skills":{},
+    "match_gpt":{}, "lobby_gpt":{},
     "match_link":False, "match_pins":{}, **match_chat.match_events.DEFAULTS,
     "speech_grants":{}, **route.DEFAULTS, "master_volume":100, "talk_subtitles":True, "room_subtitles":True, "room_display":"primary", "chat_voice":dict(room_audio.PREF), "voice_enabled": True, "tts_engine": "caption", "char_id": "gemini", "preset": "A", "speed_factor": 1.0, "text_lang": "zh",
     "temperature": 0.85, "top_p": 0.9, "top_k": 10, "bridge_enabled": False, "auto_enabled": False, "freq": "标准", "scale": 1.0,
@@ -172,7 +175,11 @@ def load_cfg() -> None:
         if cfg["variant"] in ("brief","text") and "auto_no_images" not in prev:
             cfg["auto_no_images"]=True
         cfg["variant"]="auto"
+    if type(cfg.get("team_intro")) is not bool:cfg["team_intro"]=True
+    cfg["hard_skills"]=match_focus.clean_marks(data,cfg.get("hard_skills"))
     if type(cfg.get("match_link")) is not bool:cfg["match_link"]=False
+    for key in ("match_gpt","lobby_gpt"):
+        if not conversation_link.valid_model_choice(cfg.get(key)):cfg[key]={}
     if not isinstance(cfg.get("match_pins"),dict):cfg["match_pins"]={}
     if cfg["match_link"]:cfg["auto_enabled"]=False
     for k in match_chat.match_events.OPTIONS:
@@ -205,7 +212,7 @@ def outdated_line(src, text):
 
 
 def log_voice(text,src,*args,**kwargs):
-    if src!=lobby_chat.SOURCE:log.say(text,src,*args,**kwargs)
+    if src not in (lobby_chat.SOURCE,"阵容配合"):log.say(text,src,*args,**kwargs)
 
 
 class Voice:
@@ -243,6 +250,24 @@ class Voice:
                 self.gen+=1
 
     def _stale_reason(self, q):
+        if q.get("src") in ("阵容配合","敌方技能") and q.get("match_epoch") is not None:
+            snap=coach.state or {}
+            if not coach.playing or not snap or snap.get("me",{}).get("dead"):
+                return "已阵亡或局面已结束"
+            guard=q.get("cue_guard") or {}
+            if guard.get("session") and guard["session"]!=coach.practice.token:return "阵容已切换"
+            if guard.get("form") and not cfg.get("scout",True):return "已关闭战绩参考"
+            if guard.get("slot") and guard["slot"] not in cfg.get("hard_skills",{}).get(guard["id"],[]):return "已取消难点"
+            if guard.get("id") and not any(p["id"]==guard["id"] and not p.get("dead")
+                    for p in snap.get(guard.get("side","enemies"),[])):return "该英雄已不在场"
+            if coach.comparing(snap):return "先比较强化"
+            if any(v.get("trigger") in ("ask","augment") and not v.get("void") and not v.get("answered")
+                   for v in [bridge.cur or {},*list(bridge.pending)]):return "主动提问优先"
+            if guard.get("slot") and coach.fighting():return "交战中跳过练习"
+            if q["src"]=="阵容配合":
+                if not cfg.get("team_intro") or coach.fighting() or snap.get("t",0)>70:
+                    return "开局介绍已过时"
+            elif not cfg.get("enemy_alerts",True):return "已关闭技能提醒"
         # 截止时间管能否开口。已经开始的声音仍由主动静音、换局等事件打断。
         if q.get("src")==lobby_chat.SOURCE and lobby_blocked():
             return "已进入准备、选人或对局"
@@ -265,13 +290,14 @@ class Voice:
             self.say(*args, **window)
 
     def say(self, text: str, prio: int, src: str, topic: str = "", mood: str = "", job: str = "", force: bool = False, limit: int = 60, again: bool = True, *,
-            until=None, match_epoch=None, death_count=None, mute_epoch=None, chat_audio=None) -> bool:
+            until=None, match_epoch=None, death_count=None, mute_epoch=None, chat_audio=None, cue_guard=None) -> bool:
         if mute_epoch is None:
             mute_epoch = self.mute_epoch
         now = time.monotonic()
         deadline = now + SAY_TTL.get(prio, 12.0)
         window = dict(until=deadline if until is None else min(until, deadline),
                       match_epoch=match_epoch, death_count=death_count, mute_epoch=mute_epoch)
+        if cue_guard is not None:window["cue_guard"]=cue_guard
         reason = self._stale_reason(dict(text=text, src=src, job=job, **window))
         if reason:
             log_voice(brain.clean_line(text)[0], src, False, reason, job=job)
@@ -960,6 +986,7 @@ class Coach:
         self.picker = brain.VariantPicker(read_json(SPEED_PATH, {}))
         self.phr = brain.Phrases()
         self.watch = watch.Watcher(data)
+        self.practice = match_focus.Planner(data)
         self.card: Dict[str, Any] = json.loads(json.dumps(EMPTY_CARD))
         self.recap: Dict[str, Any] = {}
         self.game_mark = time.strftime("%Y%m%d-%H%M%S")
@@ -1220,12 +1247,36 @@ class Coach:
         self.auto(s)
         if cfg.get("match_link"):game_room.events(s)
 
+    def comparing(self,s):
+        return bool(s.get("mode")=="KIWI" and self.card.get("ranking")
+                    and time.time()-self.card.get("ranking_at",0)<30)
+
+    def update_focus(self,s):
+        plan=self.practice
+        if plan.match!=s.get("sig") or s["t"]<plan.last_t-5:plan.reset(s.get("sig"))
+        lanes={}
+        return plan.update(s,cfg.get("hard_skills",{}),plan.form,lanes,cfg.get("keys",{}))
+
     def look_out(self, s: Dict[str, Any]) -> None:
         """对手变强、该盯的人变了、复活出门：本机规则当场提醒，不等 AI。"""
         if not self.playing:
             return
         st, w = s["stats"], self.watch
+        returning=bool(w.dead and not s["me"]["dead"] and s["t"]>100)
         w.feed(s, self.tr, "ap" if st["ap"] > st["ad"] else "ad", s["me"]["id"] in brain.HEALERS)
+        board=self.update_focus(s)
+        # Personal flags win over the general damage score. Never override duplicate champion checks.
+        priority={r["id"]:r for r in board.get("risks",[]) if not r["dead"]}
+        w.cues.order.sort(key=lambda row:-priority.get(row["id"],{}).get("rank",0))
+        if returning and self.tr.deaths:
+            death=self.tr.deaths[-1]
+            killer=(death.get("by") or [""])[0]
+            row=next((p for p in s["enemies"] if p["champ"]==killer),None)
+            flagged=priority.get(row["id"]) if row else None
+            if (flagged and flagged["marked"] and 0<=s["t"]-death["t"]<=100
+                    and cfg.get("enemy_alerts",True) and cfg.get("voice_enabled",True)):
+                self.practice.drill=(flagged["id"],flagged["slot"],s["t"],"出门留意")
+                w.waiting=[x for x in w.waiting if x["kind"]!="back"]
         # 老提醒的六级事件由新队列统一处理，避免重复念，同一局最多保留一次开场说明。
         w.waiting=[item for item in w.waiting if item["kind"]!="six"]
         if not cfg.get("voice_enabled",True) or not voice.free() or time.monotonic()<self.opening_until:
@@ -1234,15 +1285,57 @@ class Coach:
         # 主动提问优先。F7 比较未返回时不给用户插入长句。
         if any(j.get("trigger") in ("ask","augment") and not j.get("void") and not j.get("answered") for j in [bridge.cur or {},*list(bridge.pending)]):
             return
+        if self.comparing(s):return
         if cfg.get("enemy_alerts", True) and s["me"].get("id"):
             cue=w.cues.choose(w,t,cfg.get("freq","标准"),s["me"]["dead"])
+            immediate=self.practice.danger_line(s)
+            if immediate and cue and cue["kind"]=="six" and cue["id"]==immediate["id"]:cue=immediate
+            # Lead with a partner when available. Do not displace a newly learned threat or a fed enemy.
+            if cue and cue["kind"]=="intro" and cfg.get("team_intro") and board.get("partner") and not self.fighting() and t<=70:
+                threat=next((p for p in s["enemies"] if p["id"]==cue["id"]),{})
+                if (threat.get("k",0)-threat.get("d",0)<3
+                        and ("partner" not in self.practice.seen or t-self.practice.last<7)):cue=None
             if cue:
-                if voice.say(cue["text"],2,"敌方技能",topic="enemy",mood=voice_moods.enemy_tone(cue["kind"],cue["text"]) if voice_moods else "",limit=62):
+                if cue["kind"]=="intro":
+                    risk=next((r for r in board["risks"] if not r["dead"] and r["id"]==cue["id"]),None)
+                    if risk and (risk["marked"] or risk["specific"]):
+                        names=watch.spoken_spells(watch.spell_pair(next(p for p in s["enemies"] if p["id"]==cue["id"])))
+                        cue["text"]=cue["champ"]+"带"+"和".join(names)+"，"+("留意六级后" if risk["slot"]=="R" and risk["level"]<6 else "防")+risk["skill"]+"，"+risk["short"]+"。"
+                if voice.say(cue["text"],2,"敌方技能",topic="enemy",mood=voice_moods.enemy_tone(cue["kind"],cue["text"]) if voice_moods else "",limit=62,
+                             match_epoch=bridge.epoch,until=time.monotonic()+7,
+                             cue_guard=dict(id=cue["id"],session=self.practice.token)):
                     self.event(cue["text"],"enemy")
                     w.log=(w.log+[cue["text"]])[-5:]
-                    if cue["kind"]=="six":w.told[cue["id"]+"|ult"]=t
+                    if cue["kind"]=="six":
+                        w.told[cue["id"]+"|ult"]=t
+                        self.practice.pending=None
+                    drill=self.practice.drill
+                    if drill and cue["id"]==drill[0] and cue["kind"]=="intro" and risk and risk["slot"]==drill[1]:
+                        self.practice.drill=None
+                        self.practice.last_drill[cue["id"],risk["slot"]]=t
                     w.last_said=t
-                w.cues.acknowledge(cue,t)
+                    w.cues.acknowledge(cue,t)
+                return
+            if t-w.last_said>=7:
+                drill=self.practice.drill_line(s,self.fighting())
+                if drill:
+                    if voice.say(drill["text"],2,"敌方技能",topic="enemy",again=False,
+                            match_epoch=bridge.epoch,until=time.monotonic()+6,
+                            cue_guard=dict(id=drill["id"],slot=drill["slot"],session=self.practice.token)):
+                        self.practice.last_drill[drill["id"],drill["slot"]]=t
+                        self.practice.drill=None
+                        w.last_said=t
+                        self.event(drill["text"],"enemy")
+                    return
+        if cfg.get("team_intro",True) and t-w.last_said>=6:
+            item=self.practice.line(s,self.fighting(),cfg.get("freq","标准"))
+            if item:
+                if voice.say(item["text"],2,"阵容配合",topic="team",limit=62,again=False,
+                             match_epoch=bridge.epoch,until=time.monotonic()+7,
+                             cue_guard=dict(id=item["id"],session=self.practice.token,form=item["form"],
+                                            side="enemies" if item["key"]=="enemy_up" else "allies")):
+                    self.practice.ack(item,t)
+                    w.last_said=t
                 return
         a = w.next(t, cfg.get("freq", "标准"), s["me"]["dead"])
         if not a:return
@@ -1273,6 +1366,7 @@ class Coach:
             self.game_mark = time.strftime("%Y%m%d-%H%M%S")
             deep.begin()
             self.watch.reset()
+            self.practice.reset(s.get("sig"))
             self.last_auto = time.monotonic()
             log.start_match(me["champ"], s["mode_cn"])
             self.banner(f"新的一局：{me['champ']}")
@@ -1777,6 +1871,7 @@ class Coach:
                                "deaths": self.tr.deaths[-1:] if s["me"]["dead"] else [], "fight": self.tr.in_fight(s["t"]), "next_key": cfg["keys"].get(nxt, "") if nxt else "", "aug_wait": self.aug_wait}
                 out["hex"] = self.aug_plan(s)
                 out["watch"] = self.watch.rank
+                if self.playing and self.practice.match==s.get("sig"):out["focus"]=self.practice.board
                 out["shop"] = {**shop, "rows": shop["rows"][:5], "from_ai": bool(card["buy_next"]), "from_deep": deep.wants()[1] if any(r["name"] in deep.wants()[0] for r in shop["rows"][:1]) else ""}
                 out["phase"] = "augment" if aug else "dead" if s["me"]["dead"] else "alive"
             else:
@@ -1802,6 +1897,7 @@ class Coach:
                       "deep_enabled", "deep_by", "deep_gpt_model", "deep_claude_model", "deep_effort")}
         out["cfg"].update({k:cfg[k] for k in (*route.CHOICES,*match_chat.match_events.OPTIONS)})
         out["cfg"].update({k:cfg[k] for k in ("room_display","room_subtitles","talk_subtitles")})
+        out["cfg"]["team_intro"]=cfg.get("team_intro",True)
         out["cfg"]["audio_output"]=cfg["audio_output"]
         out["cfg"]["master_volume"]=cfg.get("master_volume",100)
         out["cfg"]["match_link"]=cfg.get("match_link",False)
@@ -1980,7 +2076,7 @@ class LinkedRoom:
                 payload=dict(provider=plan["provider"],target=dest,confirmTarget=dest,
                              text=reservation[2],confirmed=True,idle=True)
                 # No client-provided prompt or file path. The dedicated message has a higher limit.
-                try:result=conversation_link.send(payload,active,card=True)
+                try:result=conversation_link.send(payload,active,card=True,**conversation_link.preference(cfg,"lobby"))
                 except conversation_link.NotSent:
                     role_cards.restore_unsent(reservation)
                     raise
@@ -2097,7 +2193,7 @@ class LinkedRoom:
                 if not active():raise reject("当前连接已结束，未发送。")
                 self.bill_for_chat()
             waiting=time.monotonic()
-            result=conversation_link.send(payload,active,item.get("warm"))
+            result=conversation_link.send(payload,active,item.get("warm"),**conversation_link.preference(cfg,"lobby"))
             elapsed=round((time.monotonic()-waiting)*1000)
             with lounge.guard:
                 if not active():raise reject("已停止等待，发送状态请到原对话核对。")
@@ -2412,7 +2508,8 @@ def api_state() -> Dict[str, Any]:
     touch_client()
     out=coach.view()
     out["key_store_version"]=1
-    out["coach_revision"]=11
+    out["coach_revision"]=12
+    out["room_models"]={room:cfg.get(room+"_gpt",{}) for room in ("match","lobby")}
     out["speech_access"]=speech_access.status()
     out["edition"]="Hex"
     out["game_chat"]=game_room.view()
@@ -2560,7 +2657,7 @@ ALLOWED = {
     "master_volume":int,"room_subtitles":bool,"talk_subtitles":bool,"room_display":("primary","active"),
     "voice_enabled": bool, "auto_enabled": bool, "bridge_enabled": bool, "auto_watch_enabled": bool,
     "freq": ("少", "标准", "多"), "variant": ("auto", "text", "brief", "image"), **route.CHOICES,
-    "enemy_alerts":bool, "auto_no_images":bool, "speed_factor":float, "emotion_alpha":float, "send_images":("never","cards","game"),
+    "team_intro":bool,"enemy_alerts":bool, "auto_no_images":bool, "speed_factor":float, "emotion_alpha":float, "send_images":("never","cards","game"),
     "answer_by": ("claude","gpt"),"gpt_model":str, "gpt_effort":("low","medium","high"),"save_shots":bool, "claude_model": tuple(claude_cli.MODELS), "char_id": tuple(base.CHAR_MAP), "preset": ("A", "B", "C"), "scale": float,
     "deep_enabled": bool, "deep_by": ("same", "gpt", "claude"), "deep_gpt_model": str, "deep_claude_model": ("same", *claude_cli.MODELS), "deep_effort": ("low", "medium", "high"),
 }
@@ -2844,6 +2941,66 @@ async def account_action(req: Request):
     return reply(await run_in_threadpool(coach_accounts.dispatch,data,lobby_blocked))
 
 
+def update_hard_skill(obj):
+    error=dict(ok=False,message="这局或技能已变化，请重新打开难点面板。")
+    if not isinstance(obj,dict) or set(obj)!={"session","id","slot","enabled"}:return error
+    cid,slot,on=obj["id"],obj["slot"],obj["enabled"]
+    if type(cid) is not str or slot not in ("Q","W","E","R") or type(on) is not bool:return error
+    with lock:
+        snap=coach.state
+        if (not snap or not coach.playing or coach.practice.token!=obj["session"] or coach.practice.match!=snap.get("sig")
+                or sum(p.get("id")==cid for p in snap["enemies"])!=1 or cid not in data.champs):return error
+        old=cfg.get("hard_skills",{})
+        marks=dict(old)
+        slots=set(marks.get(cid,[]))
+        if on:slots.add(slot)
+        else:slots.discard(slot)
+        if slots:marks[cid]=[k for k in "QWER" if k in slots]
+        else:marks.pop(cid,None)
+        cfg["hard_skills"]=marks
+        if not write_json(CFG_PATH,cfg):
+            cfg["hard_skills"]=old
+            return dict(ok=False,message="难点未保存。请检查教练配置目录。")
+        if (on and slot not in old.get(cid,[]) and cfg.get("voice_enabled",True)
+                and cfg.get("enemy_alerts",True) and not snap["me"].get("dead")):
+            coach.practice.drill=(cid,slot,snap["t"],"练一下，防")
+        return dict(ok=True,focus=coach.update_focus(snap))
+
+@app.post("/api/hard-skill")
+async def api_hard_skill(req:Request):
+    try:
+        if (not local_post(req) or req.url.query or req.headers.get("sec-fetch-site","same-origin")!="same-origin"
+                or not 1<=int(req.headers.get("content-length",0))<=512):raise ValueError()
+        return update_hard_skill(json.loads(await req.body()))
+    except Exception:return dict(ok=False,message="难点操作失败，请重新打开本局的难点面板。")
+
+@app.post("/api/room-models")
+async def api_room_models(req:Request):
+    """Explicit model catalog read or local settings update. No chat ID accepted."""
+    def done(**values):return JSONResponse(values,headers={"Cache-Control":"no-store"})
+    try:
+        if (not local_post(req) or req.url.query or req.headers.get("sec-fetch-site","same-origin")!="same-origin"
+                or not 1<=int(req.headers.get("content-length",0))<=512):raise ValueError()
+        obj=json.loads(await req.body())
+        if type(obj) is not dict:raise ValueError()
+        if obj=={"action":"catalog"}:
+            rows=await run_in_threadpool(conversation_link.list_gpt_models,lambda:not stop.is_set())
+            return done(ok=True,models=rows)
+        if set(obj)!={"action","room","model","effort"} or obj["action"]!="save":raise ValueError()
+        with route.MODE_LOCK:
+            key=obj["room"]+"_gpt"
+            choice=conversation_link.selected_model(obj["room"],obj["model"],obj["effort"],
+                                                     images=cfg.get("send_images","game")!="never")
+            prior=cfg.get(key,{})
+            cfg[key]=choice
+            if write_json(CFG_PATH,cfg) is False:
+                cfg[key]=prior
+                return done(ok=False,message="模型设置未保存，原选项不变。请核对配置目录。")
+        return done(ok=True,choice=choice)
+    except conversation_link.RelayError as exc:return done(ok=False,message=str(exc))
+    except Exception:return done(ok=False,message="未能读取或保存 GPT 模型。请核对当前账号和本机连接。")
+
+
 @app.post("/api/conversation")
 async def api_conversation(req:Request):
     def reply(body):return JSONResponse(body,headers={"Cache-Control":"no-store"})
@@ -2906,7 +3063,7 @@ async def api_conversation(req:Request):
         if task=="probe":
             return reply(await run_in_threadpool(conversation_link.probe,data,active))
         if task!="send":raise ValueError()
-        result=await run_in_threadpool(conversation_link.send,data,active)
+        result=await run_in_threadpool(conversation_link.send,data,active,**conversation_link.preference(cfg,"lobby"))
         if not active():return reply({"ok":False,"message":"已停止等待，发送状态请在目标对话核对"})
         return reply(result)
     except conversation_link.RelayError as e:return reply({"ok":False,"message":str(e)})

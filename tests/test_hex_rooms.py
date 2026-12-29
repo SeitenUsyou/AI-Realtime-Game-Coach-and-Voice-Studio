@@ -155,3 +155,60 @@ class CodexRooms(TestCase):
         with self.assertRaises(link.RelayError):link.prepare_session(data(True),yes)
         self.assertEqual(self.names(),["thread/start","thread/name/set"])
         self.made[0].close.assert_called_once()
+
+class RosterRegression(TestCase):
+    def setUp(self):
+        import json
+        from types import SimpleNamespace
+        import match_focus
+        self.folder=Path(link.__file__).resolve().parent
+        champions=json.loads((self.folder/"game_data.json").read_text("utf8"))["champs"]
+        self.data=SimpleNamespace(champs=champions)
+        self.focus=match_focus
+        self.me=dict(id="Vladimir",is_me=True,level=4)
+        self.s=dict(sig="synthetic",t=13,mode="KIWI",me=self.me,
+                    allies=[self.me,dict(id="Malphite"),dict(id="Nami")],
+                    enemies=[dict(id="Lux",level=5),dict(id="Zed",level=5)])
+    def test_no_account_roster_and_pin(self):
+        planner=self.focus.Planner(self.data)
+        x=planner.update(self.s,{"Lux":["Q"]},{},{},{})
+        self.assertEqual(x["partner"]["id"],"Malphite")
+        self.assertIn("血池",x["partner"]["how"])
+        self.assertTrue(x["risks"][0]["marked"])
+        self.assertEqual(x["risks"][0]["skill"],"光之束缚")
+        self.assertFalse(x["form"])
+        self.assertIsNone(planner.line(self.s,True,"标准"))
+        msg=planner.line(self.s,False,"标准")
+        self.assertNotIn("胜",msg["text"])
+        planner.ack(msg,self.s["t"])
+        self.s["t"]=35
+        self.assertIsNone(planner.line(self.s,False,"标准"))
+        self.s["sig"]="new"
+        self.assertNotEqual(x["session"],planner.update(self.s,{},{},{},{})["session"])
+    def test_skill_names_are_from_bundled_data(self):
+        for cid,hero in self.data.champs.items():
+            self.assertEqual([r["name"] for r in self.focus.kit(self.data,cid)],[s["n"] for s in hero["s"]])
+    def test_room_model_list_filters_unsupported_modes(self):
+        calls=[]
+        def rpc(method,params,*rest):
+            calls.append(method)
+            if "cursor" not in params:
+                return dict(data=[dict(model="gpt-hidden",hidden=True)],nextCursor="page2")
+            return dict(data=[dict(model="gpt-demo",inputModalities=["text"],
+                                   supportedReasoningEfforts=[dict(reasoningEffort="low")])])
+        rows=link.model_rows(Mock(rpc=rpc),100,yes)
+        self.assertEqual(calls,["model/list","model/list"])
+        self.assertEqual([r["model"] for r in rows],["gpt-demo"])
+        choice={"model":"gpt-demo","effort":"low"}
+        self.assertEqual(link.verify_model(choice,rows),choice)
+        with self.assertRaises(link.NotSent):link.verify_model(choice,rows,image=True)
+        with self.assertRaises(link.NotSent):link.verify_model(dict(choice,effort="high"),rows)
+    def test_version_guards_do_not_drift(self):
+        import re
+        ui=(self.folder/"ui.html").read_text("utf8")
+        server=(self.folder.parent/"lol_coach_pro_v3.py").read_text("utf8")
+        rev=re.search(r'out\["coach_revision"\]\s*=\s*([0-9]+)',server).group(1)
+        self.assertIn("const COACH_UI_REVISION="+rev+";",ui)
+        checks=re.findall(r'\.coach_revision\s*[!=]{2,3}\s*(\w+)',ui)
+        self.assertGreaterEqual(len(checks),4)
+        self.assertEqual(set(checks),{"COACH_UI_REVISION"})

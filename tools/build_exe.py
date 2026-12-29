@@ -16,7 +16,7 @@ DATA = (("studio/index_server.py", "studio"), ("studio/prep_worker.py", "studio"
 MODULES = {
     "coach_v3": """base brain capture card_reader claude_cli coach_accounts coach_keys coach_memory
                    codex_proxy conversation_link deep deep_read gpt_cli hotkeys item_upgrades
-                   lesson_repair lobby_chat local_personas logbook match_chat match_events
+                   lesson_repair lobby_chat local_personas logbook match_chat match_events match_focus
                    match_session minimax_billing public_stories refdata role_cards usage_book voice_grants watch""",
     "voice_v2": """blips cloud_clips cloud_speech coach_audio coach_subtitles local_server lounge_audio
                    minimax_workshop moods output_device session_player speech_route speech_text

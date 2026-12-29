@@ -241,8 +241,99 @@ def _empty_target(s,room,alive):
     return target
 
 
-def codex_send(s,target,text,live,alive,*,picture=None):
+# Bound conversations can override a model on their next idle turn. Model discovery
+# opens no thread, stores no identity, and sends no prompt. Never steer another task.
+_catalog_snapshot=[]
+_catalog_lock=threading.Lock()
+_MODEL_CODE=re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,93}")
+_EFFORTS=("none","minimal","low","medium","high","xhigh")
+
+def model_rows(server,deadline,alive):
+    rows={}
+    seen=set()
+    cursor=None
+    for _ in range(10):
+        if not alive():raise NotSent("模型读取已取消，未发送。")
+        params={"limit":100,"includeHidden":False}
+        if cursor:params["cursor"]=cursor
+        try:
+            page=server.rpc("model/list",params,deadline,alive)
+            items=page.get("data")
+            if not isinstance(items,list):raise ValueError()
+        except Exception:
+            raise NotSent("无法读取当前账号的 GPT 模型列表，未发送。请检查登录再刷新列表。") from None
+        for raw in items:
+            if not isinstance(raw,dict) or raw.get("hidden"):continue
+            name=raw.get("model") or raw.get("id")
+            if (not isinstance(name,str) or not _MODEL_CODE.fullmatch(name) or PRIVATE.search(name)
+                    or name in rows):continue
+            supported=raw.get("supportedReasoningEfforts")
+            efforts=[]
+            if isinstance(supported,list):
+                for entry in supported:
+                    v=entry.get("reasoningEffort") if isinstance(entry,dict) else entry
+                    if v in _EFFORTS and v not in efforts:efforts.append(v)
+            modes=raw.get("inputModalities")
+            inputs=[v for v in ("text","image") if v in modes] if isinstance(modes,list) else []
+            if modes and "text" not in inputs:continue
+            effort=raw.get("defaultReasoningEffort")
+            rows[name]=dict(model=name,efforts=efforts,default=raw.get("isDefault") is True,
+                standard=effort if effort in efforts else "",inputs=inputs)
+        cursor=page.get("nextCursor")
+        if not cursor:break
+        if type(cursor) is not str or cursor in seen:raise NotSent("GPT 模型列表分页异常，未发送。")
+        seen.add(cursor)
+    else:raise NotSent("GPT 模型列表过长，未发送。")
+    if not rows:raise NotSent("当前登录没有返回可选 GPT 模型，原设置已保留。请核对 ChatGPT 登录。")
+    return list(rows.values())
+
+def list_gpt_models(alive):
+    global _catalog_snapshot
+    if not _catalog_lock.acquire(False):raise NotSent("正在读取 GPT 模型，请稍等。")
+    try:
+        _catalog_snapshot=[]
+        with tempfile.TemporaryDirectory(prefix="coach-models-",ignore_cleanup_errors=True) as folder:
+            rows=codex("codex-local",None,None,folder,alive,check_only=True,models_only=True)
+        if not alive():raise NotSent("读取已取消。")
+        _catalog_snapshot=rows
+        return rows
+    finally:_catalog_lock.release()
+
+def valid_model_choice(choice):
+    return (isinstance(choice,dict) and set(choice)=={"model","effort"} and isinstance(choice["model"],str)
+        and bool(_MODEL_CODE.fullmatch(choice["model"])) and not PRIVATE.search(choice["model"])
+        and choice["effort"] in ("",*_EFFORTS))
+
+def preference(cfg,room):
+    choice=cfg.get(room+"_gpt")
+    if not choice:return {}
+    if not valid_model_choice(choice):raise NotSent("指定对话的模型设置无效，请重新选择。")
+    return {"selection":dict(choice)}
+
+def verify_model(choice,rows,image=False):
+    if not valid_model_choice(choice):raise NotSent("GPT 模型或推理档位无效，未发送。")
+    row=next((r for r in rows if r["model"]==choice["model"]),None)
+    if not row:raise NotSent("当前账号没有这个 GPT 模型，未发送。请刷新模型列表重新选择。")
+    if choice["effort"] and choice["effort"] not in row["efforts"]:
+        raise NotSent("这个 GPT 模型已不支持所选推理档位，未发送。请重新选择。")
+    if image and row["inputs"] and "image" not in row["inputs"]:
+        raise NotSent("这个 GPT 模型不能接收图片，未发送。请换支持图片的模型或关闭发图。")
+    result={"model":choice["model"]}
+    effort=choice["effort"] or row["standard"]
+    if effort:result["effort"]=effort
+    return result
+
+def selected_model(room,model,effort,*,images=False):
+    if room not in ("match","lobby"):raise NotSent("请选择局内或局外 GPT 对话。")
+    if model=="" and effort=="":return {}
+    choice={"model":model,"effort":effort}
+    verify_model(choice,_catalog_snapshot,room=="match" and images)
+    return choice
+
+
+def codex_send(s,target,text,live,alive,*,picture=None,selection=None):
     deadline=time.monotonic()+24
+    fields=verify_model(selection,model_rows(s,deadline,alive),bool(picture)) if selection and not live else {}
     active=_connect_target(s,target,live,deadline,alive)
     data={"threadId":target,"input":[{"type":"text","text":text}],"clientUserMessageId":str(uuid.uuid4())}
     if picture:
@@ -258,6 +349,7 @@ def codex_send(s,target,text,live,alive,*,picture=None):
         data.update(approvalPolicy="never",sandboxPolicy={"type":"readOnly","networkAccess":False})
         _recheck(s,target,alive,deadline)
     events=deque()
+    data.update(fields)
     res=s.rpc("turn/start",data,deadline,alive,events)
     turn=res["turn"]["id"]
     end=time.monotonic()+110
@@ -335,7 +427,7 @@ class Warm:
         self.exe=exe
         self.identity=account
 
-    def call(self,p,target,text,alive,*,picture=None,checking=None,wait_writer=False):
+    def call(self,p,target,text,alive,*,picture=None,checking=None,wait_writer=False,selection=None):
         with self.guard:
             if self.closed or self.busy or p!="codex-local" or target!=self.target:
                 raise RelayError("这次专用连接已结束或目标不符，请重新连接。")
@@ -351,7 +443,7 @@ class Warm:
                 result=codex(p,target,None,self.folder.name,alive,warm=self,setup="wait" if wait_writer else "verify",routes=checking)
                 keep=bool(result==target and self.identity is not None and alive())
             else:
-                result=codex(p,target,text,self.folder.name,alive,warm=self,**({} if picture is None else dict(picture=picture)))
+                result=codex(p,target,text,self.folder.name,alive,warm=self,**({} if picture is None else dict(picture=picture)),**({"selection":selection} if selection else {}))
                 keep=bool(result.get("ok") and self.identity is not None and (self.retained or self.stamp is not None) and alive())
             return result
         finally:
@@ -432,7 +524,7 @@ def _attach_owner(exe,folder,expected,stamp,alive):
         raise NotSent("原对话被其他进程占用，未发送。本机共享服务没有响应。可在局外点「等待接回」，让原客户端正常释放。无需删除或换 ID。") from None
 
 
-def codex(provider,target,text,folder,alive,*,check_only=False,warm=None,picture=None,setup="",account=None,routes=None):
+def codex(provider,target,text,folder,alive,*,check_only=False,warm=None,picture=None,setup="",account=None,routes=None,selection=None,models_only=False):
     live=provider=="codex-live"
     stamp=auth_stamp()
     start=time.monotonic()
@@ -492,6 +584,9 @@ def codex(provider,target,text,folder,alive,*,check_only=False,warm=None,picture
         except Exception:
             raise NotSent("无法连接当前共享服务。未发送，请复制草稿到原对话。" if live else
                              "Codex "+stage+"中断，未发送。请先点「检查服务」核实服务状态。") from None
+        if models_only:
+            if target is not None or text is not None or not check_only or live or setup or warm is not None or picture is not None:raise NotSent("只允许读取模型列表。")
+            return model_rows(s,deadline,alive)
         if check_only:
             progress("完成")
             return dict(ok=True,seconds=round(time.monotonic()-start,1),timing=timing,
@@ -509,7 +604,7 @@ def codex(provider,target,text,folder,alive,*,check_only=False,warm=None,picture
                 else:_connect_target(s,target,False,time.monotonic()+24,alive,require_empty=setup=="reopen")
                 if routes is not None:routes.append("shared" if getattr(s,"shared",False) is True else "direct")
                 return target
-            return codex_send(s,target,text,live,alive,**({} if picture is None else dict(picture=picture)))
+            return codex_send(s,target,text,live,alive,**({} if picture is None else dict(picture=picture)),**({"selection":selection} if selection else {}))
         try:
             return perform()
         except Occupied:
@@ -674,14 +769,14 @@ def claude_send(exe,target,text,folder,alive,*,picture=None):
     if result.get("is_error") or result.get("session_id")!=target:raise RelayError(ERR)
     return delivered(result.get("result"),picture)
 
-def send(data,alive,warm=None,*,card=False):
+def send(data,alive,warm=None,*,card=False,selection=None):
     try:p,target,text=validate(data,card=card)
     except RelayError as exc:raise NotSent(str(exc)) from None
-    return _deliver(p,target,text,alive,warm)
+    return _deliver(p,target,text,alive,warm,selection=selection)
 
 DETAIL=threading.Lock()
 
-def send_game(p,target,text,image,alive,warm=None,*,detail=False):
+def send_game(p,target,text,image,alive,warm=None,*,detail=False,selection=None):
     """Internal use only. No caller-supplied file names or web/API payload passthrough."""
     if p not in ("codex-local","neon","opus","claude-code") or not THREAD.fullmatch(target):
         raise RelayError("局内对话目标无效。")
@@ -695,11 +790,12 @@ def send_game(p,target,text,image,alive,warm=None,*,detail=False):
         if not raw.startswith(b"\xff\xd8") or not raw.endswith(b"\xff\xd9") or len(raw)>4900000:
             raise RelayError("局内图片无效。")
     if detail and (image or warm):raise RelayError("详细分析只能发文字。")
-    return _deliver(p,target,text,alive,warm,picture=image,detail=detail)
+    return _deliver(p,target,text,alive,warm,picture=image,detail=detail,selection=selection)
 
-def _deliver(p,target,text,alive,warm,*,picture=None,detail=False):
+def _deliver(p,target,text,alive,warm,*,picture=None,detail=False,selection=None):
     if not alive():raise NotSent("对话或对局状态已经变化，未发送。")
     extra={} if picture is None else dict(picture=picture)
+    if selection and p=="codex-local":extra["selection"]=dict(selection)
     gate=DETAIL if detail else BUSY
     if not gate.acquire(False):raise NotSent("请先等当前对话返回，未发送。")
     try:

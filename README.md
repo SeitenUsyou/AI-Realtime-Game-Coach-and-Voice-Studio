@@ -24,7 +24,7 @@ Windows companion for League of Legends · Chinese Hex Coach · English and Chin
 
 After nearly a decade away from MOBAs, I got flamed in my first match back. I wanted someone patient beside me. When three augments come up, help me read them. When I have a moment to look over, explain the trade-offs.
 
-Hex Coach is the Chinese-language companion for ARAM Mayhem. Public release 0.6.0 brings the 3.8.2 r11 coach to Windows. **Read cards locally and browse the champion handbook without signing in.** Connect your own services if you want AI answers or a character voice.
+Hex Coach is the Chinese-language companion for ARAM Mayhem. Public release 0.6.0 brings the 3.8.2 r12 coach to Windows. **Read cards locally and browse the champion handbook without signing in.** Connect your own services if you want AI answers or a character voice.
 
 ![A simulated three-card choice and the manual confirmation controls in Hex Coach](docs/hex.png)
 
@@ -36,6 +36,14 @@ Hex Coach is the Chinese-language companion for ARAM Mayhem. Public release 0.6.
 2. In ARAM Mayhem, wait until all three cards are visible and press **F7**. Check the names. Make your own choice in the game, then click the matching card in the coach to record it. Click it again to undo. The coach sends no game input.
 3. For AI replies, connect your own client under 设置 → 账号登录 and enable AI answers. Press **F6** to ask. Read the short cue first and the reasoning when you have time. **F8** toggles audio. You can select a device and volume.
 4. For a simulated match, recording and the bilingual voice studio, open **05-打开工作台.cmd**. Both entry points work independently.
+
+## Know what to watch for
+
+Playing Vladimir with Malphite? Follow from the side when his ultimate connects. Hold Sanguine Pool for the counterattack. If he misses, reset. Facing Lux? Her binding can catch two targets, so one minion won't cover you.
+
+Open 实战 → 阵容与难点 for setups, fallback plans and enemy combos. In 标记难点, select a skill to prioritize the next time you face it. The public coach uses visible match state and bundled skill descriptions. It does not query other players' histories or claim to know enemy cooldowns.
+
+If you use Codex, choose a separate model and reasoning effort for each room in 设置 → 回答与连接. The list comes from the signed-in client. Changes take effect on the next new turn. Match sync is silent. Turn the optional roster briefing off under 语音输出.
 
 ## Screenshots and costs
 

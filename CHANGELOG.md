@@ -4,13 +4,15 @@
 
 **海斗副屏成为 Windows 默认入口。** 全部解压，双击 01 进入中文海斗，双击 05 打开双语模拟和配音工作台。无需登录即可用 F7 在本机识别强化，核对后手动确认或撤销。未加入排位陪练。
 
-- 公开版基于 3.8.2 r11。F6 提问、F7 读牌、F8 开关语音。可选局内和局外专用对话、事件复盘、角色语音与透明字幕。Codex 可以保持连接或等待原对话释放，等待不会重发旧问题。
+- 新增开局配合简报、个人难点标记和针对技能的应对提示。局内、局外绑定的 Codex 对话可分别选模型和推理强度。
+- 公开版基于 3.8.2 r12。F6 提问、F7 读牌、F8 开关语音。可选局内和局外专用对话、事件复盘、角色语音与透明字幕。Codex 可以保持连接或等待原对话释放，等待不会重发旧问题。
 - **首次启动 AI 回答、自动提问和留图都关闭。F7 需要截取游戏窗口。开启 AI 后默认发送原分辨率游戏窗口，画面可能含昵称和聊天。** 可在「设置 → 截图与显示」切换到不发图。
 - 账号和付费服务自备。只保存密钥不会开启计费。首次确认后可记住当前角色的普通播报授权，重启后沿用，换角色失效。安装包不含私人角色、声线、模型权重、密钥或历史对话。
 
 **Windows now opens the Chinese Hex Coach by default.** Extract the ZIP. Launch 01 for ARAM Mayhem or 05 for the English and Chinese simulator and voice workbench. Ranked coaching is excluded.
 
-- Built from 3.8.2 r11. F6 asks the coach, F7 reads cards locally without sign-in, F8 toggles audio. Confirm or undo a pick manually. Optional features include separate chats, event reviews, speech and captions. Codex can keep or wait for the original thread without replaying stale questions.
+- Added a local roster briefing, matchup tips, persistent skill flags and separate Codex model and reasoning choices per room.
+- Built from 3.8.2 r12. F6 asks the coach, F7 reads cards locally without sign-in, F8 toggles audio. Confirm or undo a pick manually. Optional features include separate chats, event reviews, speech and captions. Codex can keep or wait for the original thread without replaying stale questions.
 - **AI replies, automatic questions and screenshot retention start off. F7 requires game-window capture. Once AI is on, the default image setting sends native-resolution game-window screenshots that may include names or chat.** Choose no images in 设置 → 截图与显示.
 - Bring your own accounts. External services may charge. Saving a key alone never enables paid speech. Explicit speech consent can be remembered until a role change. Private roles, voice samples, weights, keys and conversation history are excluded.
 

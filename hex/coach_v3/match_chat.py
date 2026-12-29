@@ -187,7 +187,7 @@ class MatchRoom:
             if ticket:
                 payload=dict(provider=p["provider"],target=p["target"],confirmTarget=p["target"],
                              text=ticket[2],confirmed=True,idle=True)
-                try:result=link.send(payload,valid,card=True)
+                try:result=link.send(payload,valid,card=True,**link.preference(self.app.cfg,"match"))
                 except link.NotSent:
                     cards.restore_unsent(ticket)
                     raise
@@ -289,7 +289,7 @@ class MatchRoom:
             return
         if not alive() or self.check()["revision"]!=p["revision"]:raise Error(CHANGED)
         self.note="开局资料发送中"
-        result=link.send_game(p["provider"],p["target"],brief,image,alive,self._client(p))
+        result=link.send_game(p["provider"],p["target"],brief,image,alive,self._client(p),**link.preference(self.app.cfg,"match"))
         if not alive():return
         if result.get("ok") and str(result.get("reply","")).strip().rstrip("。！!.")=="已同步":
             self.note="开局已同步 · "+("游戏图和数据" if image else "仅数据")
@@ -434,7 +434,7 @@ class MatchRoom:
                 "【仅本回合 · 局内详细分析】只按本次资料和规定格式回答，不播报。下一条普通消息恢复原来的局外角色。",
                 job["rules"],job["prompt"]])
             a.deep.report(jid,"sent","")
-            r=link.send_game(d["provider"],d["target"],prompt,"",live,detail=True)
+            r=link.send_game(d["provider"],d["target"],prompt,"",live,detail=True,**link.preference(self.app.cfg,"lobby"))
             if not live() or self.detail_target()!=job["detail_target"]:raise Error(CHANGED)
             a.deep.reply(jid,r["reply"],False)
             a.deep.report(jid,"done","")
@@ -461,7 +461,7 @@ class MatchRoom:
             if image and (p["provider"] not in IMAGES or p["policy"]=="never" or
                           p["policy"]=="cards" and job["trigger"]!="augment"):raise Error("本次图片权限不匹配。")
             handler.report(jid,"sent","")
-            result=link.send_game(p["provider"],p["target"],prompt,image,alive,self._client(p))
+            result=link.send_game(p["provider"],p["target"],prompt,image,alive,self._client(p),**link.preference(self.app.cfg,"match"))
             if not alive():raise Error("局面已变化，已丢弃过时回复。")
             if not result.get("ok"):raise Error("局内专用对话暂时不可用。")
             raw=result.get("reply","")
@@ -529,7 +529,7 @@ class MatchRoom:
             link.validate(msg)
             def alive():return self._valid(p,sid,seq)
             if not alive():raise Error(CHANGED)
-            res=link.send(msg,alive,self._client(p))
+            res=link.send(msg,alive,self._client(p),**link.preference(self.app.cfg,"match"))
             if not alive():raise Error("对局或设置已变化，未采用这次回复。")
             answer=link.clean(res.get("reply",""))
             if res.get("ok"):self.remember(sid,p["provider"],"talk",answer)

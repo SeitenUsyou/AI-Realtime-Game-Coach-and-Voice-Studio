@@ -720,6 +720,50 @@ body.chatFloat #roomCompact .trayHeader .masterLevel{display:flex;flex:1 0 100%;
 .captureSetting{display:inline-flex;align-items:center;gap:.45rem;margin:0 0 .6rem;padding:.25rem 0;background:none;color:#79e4de;border:0;font-size:.9rem}
 .captureSetting:hover,.captureSetting:focus-visible{color:#d5fffc;text-decoration:underline}
 .sessionTools{flex-wrap:wrap}
+.modelJump{display:flex;align-items:center;gap:10px;padding:9px 12px;max-width:100%;white-space:normal;text-align:left;min-width:0}
+.modelJump b{flex:0 0 auto;color:#91e6df}
+.modelJump span[data-model-label]{flex:1;min-width:0;overflow-wrap:anywhere}
+.roomSwitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:8px}
+#roomModels{width:min(510px,calc(100vw - 28px));max-height:90vh;padding:0;overflow:auto;border:1px solid #365068;border-radius:15px;background:#101e2d;color:#e6f1fa;box-shadow:0 22px 74px #02050baa}
+#roomModels::backdrop{background:#040c17ac;backdrop-filter:blur(3px)}
+#roomModels .roomModelBox{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;padding:20px;overflow-wrap:anywhere}
+#roomModels h2,#roomModels p{margin:0;line-height:1.55}
+#roomModels p{font-size:14px}
+#roomModels select{width:100%;min-width:0}
+#roomModels .modelSaved{font-size:14px;color:#90e3d8;padding:9px 12px;background:#12343c;border-radius:8px}
+#roomModels .modelHint{color:#8bd6e1;min-height:23px}
+#roomModels .modelProblem{color:#ffbe83}
+#roomModels label{font-weight:600}
+
+.focusBand{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:.8rem;background:#101f2c;border:1px solid #2b4253;border-radius:11px;padding:.65rem .9rem}
+.focusBand>div{min-width:0;line-height:1.45}
+.focusBand p{font-size:.96rem;margin:.18rem 0 0;color:#dbe7ed}
+.focusBand b,.friendTag{color:#78e1ce}.focusBand .foeTag,.foeTag{color:#ffc182}
+.focusBand b{display:inline-block;margin-right:.55rem}
+.focusBand .focusName{font-weight:650}
+.focusBand .focusAction{background:#1d3545;border:1px solid #365366;padding:.65rem .85rem}
+#focusDialog{width:min(850px,calc(100vw - 26px));max-height:min(91vh,900px);padding:0;overflow:auto;background:#0f1c2a;border:1px solid #345069;border-radius:15px;color:#e2edf7;box-shadow:0 24px 90px #010611bc}
+#focusDialog::backdrop{background:#030913bf;backdrop-filter:blur(4px)}
+#focusDialog .focusHeader{position:sticky;top:0;background:#132537;padding:14px 20px 12px;border-bottom:1px solid #34475a;z-index:2}
+#focusDialog h2{font-size:1.16rem;margin:0}
+#focusDialog .focusNav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#focusDialog button[aria-pressed=true]{color:#87efdc;border-color:#379c93;background:#143d42}
+#focusDialog .focusContent{padding:14px 20px 20px}
+.focusContent .planGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:.7rem 0 0}
+.focusContent .planCard{padding:14px 16px;background:#152737;border:1px solid #2b4255;border-radius:10px;overflow-wrap:anywhere}
+.focusContent .planCard.parent{border-color:#32756f}
+.focusContent .planCard.risk{border-color:#775b45}
+.focusContent .planCard h3{font-weight:650;font-size:1.04rem;margin:0 0 .5rem}
+.focusContent .planCard p{font-size:.94rem;margin:.3rem 0;line-height:1.6}
+.focusContent .planCard .hint{color:#a4b8c8;font-size:.88rem}
+.focusContent .planCard .statline{font-size:1.08rem;font-weight:650;margin:.25rem 0}
+.focusContent .planCard .pinSkill{margin:0 0 .44rem;width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;white-space:normal}
+.focusContent .planCard .pinSkill strong{min-width:2em;font-size:.87rem;white-space:nowrap}
+#focusDialog summary{color:#83d5e8;font-size:.89rem;cursor:pointer}
+#focusDialog .focusContext{font-size:.9rem;color:#a3bccc;margin:6px 0}
+@media(max-width:900px){.focusBand{grid-template-columns:minmax(0,1fr) auto}.focusBand>button{grid-column:2;grid-row:1/3}}
+@media(max-width:610px){.focusContent .planGrid{grid-template-columns:minmax(0,1fr)}.focusBand{display:block}.focusBand>button{margin-top:.42rem}}
+
 </style></head><body>
 <header><div class="brand"><svg viewBox="0 0 36 40" aria-hidden="true"><path d="M18 2 34 9 30 27 18 38 6 27 2 9Z" fill="#14363c" stroke="#5de4d8" stroke-width="2"/><path d="M18 7 29 12 18 17 7 12ZM9 17l6 3 1 10-6-6ZM27 17l-6 3-1 10 6-6Z" fill="#74eadc"/></svg><span>副屏教练</span></div>
 <nav id="tabs" aria-label="主导航"></nav><span class="sp"></span><span id="dots" class="row"></span><span class="clock num" id="clock"></span><div class="buttons" id="actions"><button id="bAsk" title="根据局面向教练提问" aria-keyshortcuts="F6">问教练<kbd>F6</kbd></button><button id="bAug" title="点「比强化」或按 F7，直接读取可见的三张牌" aria-keyshortcuts="F7">比强化<kbd>F7</kbd></button><button id="bVoice" aria-keyshortcuts="F8">语音<kbd>F8</kbd></button><button id="bSet" aria-haspopup="dialog">设置</button><button id="bQuit" class="danger" aria-haspopup="dialog">关闭教练</button></div></header>
@@ -743,6 +787,7 @@ body.chatFloat #roomCompact .trayHeader .masterLevel{display:flex;flex:1 0 100%;
   };
 })();
 "use strict";
+const COACH_UI_REVISION=12;
 const $=(s)=>document.getElementById(s);
 // 所有文字都用文本节点放进页面，别人的名字里带什么符号都不会被当成代码
 function h(tag,at,...kids){const [t,...c]=tag.split("."),e=document.createElement(t||"div");if(c.length)e.className=c.join(" ");for(const k in at||{}){const v=at[k];if(v===undefined||v===null||v===false)continue;if(k==="on")for(const n in v)e.addEventListener(n,v[n]);else if(k==="style")e.style.cssText=v;else e.setAttribute(k,v===true?"":v);}add(e,kids);return e;}
@@ -1146,6 +1191,84 @@ function buyBar(d){const s=d.shop,t=s?.trip;if(!t)return null;const dead=!!d.liv
   h(".buyItems",0,t.buy.slice(0,4).map((x,i)=>h(".buyItem"+(x.goal?"":".whole"),0,icon("item",x.id+".png","i"),h("",0,h("b",0,x.name),h("p.faint.num",0,x.cost+(x.goal?" · 小件，合成"+x.goal:" · 整件"))))),
    t.goal?h(".buyItem.goal",0,icon("item",t.goal_id+".png","i"),h("",0,h("span.dim",0,n?"再下一步 ":"目标 "),h("b",0,t.goal),h("p.faint.num",0,t.lack?(n?"买完这些还差 ":"还差 ")+t.lack+" 金币":"买完就能合成"))):null),
   why?h("p.buyWhy",{title:why},keyed(why)):null);}
+function focusBand(d){
+ const f=d.focus,p=f?.partner,r=f?.risks?.find(r=>!r.dead);
+ if(!f||!d.live||d.phase==="augment"||(!p&&!r))return null;
+ return h("section.focusBand",{"aria-label":"阵容配合与难点"},
+   h("div",0,h("b",0,"跟谁配合"),h("span.focusName",0,p?.name||"等队友回场"),h("p",0,p?p.when+"，"+p.how:"先看队友位置")),
+   h("div",0,h("b.foeTag",0,r?.marked?"已标难点":"优先防范"),h("span.focusName",0,r?r.name+" · "+r.skill:"等待对手回场"),h("p",0,r?.short||"敌方技能状态未知")),
+   h("button.focusAction",{type:"button",id:"bMatchFocus","aria-haspopup":"dialog",on:{click:()=>openFocus(d.focus.session)}},"阵容与难点 ›"));
+}
+function openFocus(session){
+ if($("focusDialog")||S.focus?.session!==session)return;
+ const dialog=h("dialog",{id:"focusDialog","aria-labelledby":"focusTitle"});
+ const content=h(".focusContent",{id:"focusContent"}), feedback=h("p.focusContext",{role:"status"});
+ let page="partner",selected="",busy=false,shown="";
+ const boardId=f=>JSON.stringify([f?.form,f?.covered,f?.partner,f?.partners,f?.risks,f?.lane,S.cfg?.scout]);
+ dialog.refreshBoard=()=>{
+   if(busy || page==="marks" || !dialog.open || shown===boardId(S.focus))return;
+   const y=dialog.scrollTop,focused=dialog.contains(document.activeElement)?document.activeElement.id:"";
+   render();
+   dialog.scrollTop=y;
+   if(focused?.startsWith("plan-"))$(focused)?.focus({preventScroll:true});
+ };
+ const pages=[["partner","配合与防范"],["marks","标记难点"]];
+ const nav=h("div.focusNav");
+ function render(){
+   const f=S.focus;
+   shown=boardId(f);
+   if(!S.live||!f||f.session!==session)return dialog.close();
+   nav.replaceChildren(...pages.map(([key,text])=>h("button",{type:"button",id:"plan-"+key,"aria-pressed":String(page===key),
+     on:{click:()=>{if(!busy){page=key;feedback.textContent="";render();dialog.scrollTop=0;}}}},text)));
+   if(page==="partner"){
+     const partner=(f.partners||[]).map(p=>h("section.planCard"+(f.partner?.id===p.id?".parent":""),0,
+       h("h3.friendTag",0,(f.partner?.id===p.id?"优先配合 · ":"我方 · ")+p.name+(p.dead?" · 阵亡":"")),
+       h("p",0,p.when+"，"+p.how+"。"),h("p.hint",0,p.why)));
+     const risks=(f.risks||[]).map(r=>h("section.planCard"+(r.marked?".risk":""),0,
+       h("h3.foeTag",0,(r.marked?"★ ":"")+r.name+" · "+r.slot+" "+r.skill+(r.dead?" · 阵亡":(r.slot==="R"&&r.level<6?" · 六级后":""))),
+       h("p",0,r.short+"。"),h("p.hint",0,r.why+"。"+r.follow+"。")));
+     const cards=[];
+     for(let i=0;i<Math.max(partner.length,risks.length);i++){
+        if(partner[i])cards.push(partner[i]);if(risks[i])cards.push(risks[i]);
+     }
+     content.replaceChildren(h("p.focusContext",0,(f.lane?"本局"+f.lane+"。":"")+"按英雄和已知局面列出练习重点。技能是否学会、施放或转好无法确认。"),
+       h(".planGrid",0,cards));
+   }else{
+     const choices=f.choices||[];
+     if(!choices.some(x=>x.id===selected))selected=choices[0]?.id||"";
+     const current=choices.find(x=>x.id===selected);
+     const change=async(row,on)=>{
+       if(busy)return;
+       busy=true;
+       try{
+         const r=await fromStudio("/api/hard-skill",{session,id:selected,slot:row.slot,enabled:on});
+         if(!dialog.open||S.focus?.session!==session)return;
+         S.focus=r.focus;
+         feedback.textContent=on?"已记住 "+current.name+" 的"+row.name+"，以后遇到会优先提醒。":"已取消标记。";
+         render();draw(true);
+         content.querySelector('[data-skill="'+row.slot+'"]')?.focus({preventScroll:true});
+       }catch(e){feedback.textContent=errorText(e);}finally{busy=false;}
+     };
+     content.replaceChildren(h("p.focusContext",0,"选择对手，再点你觉得难处理的技能。只记英雄和技能，跨局保留，点已标记可取消。"),
+       h(".focusNav",0,choices.map(x=>h("button",{type:"button","data-foe":x.id,"aria-pressed":String(x.id===selected),
+         on:{click:()=>{if(!busy){selected=x.id;feedback.textContent="";render();}}}},x.name+(x.marked.length?" · "+x.marked.length:"")))),
+       current?h(".planGrid",0,current.choices.map(row=>{
+          const on=current.marked.includes(row.slot);
+          return h("section.planCard"+(on?".parent":""),0,
+             h("button.pinSkill",{"data-skill":row.slot,"aria-pressed":String(on),on:{click:()=>change(row,!on)}},
+              h("b",0,row.slot+" · "+row.name),h("strong",0,on?"★ 已标记":"☆ 标记")),
+             h("p",0,row.how+"。"),h("p.hint",0,row.why+"。"),
+             row.info?h("details",0,h("summary",0,"原技能说明"),h("p.hint",0,row.info)):null);
+       })):h("p",0,"没有能唯一确认的对手。"));
+   }
+ }
+ dialog.append(h(".focusHeader",0,h(".row",0,h("h2.g",{id:"focusTitle"},"本局阵容与难点"),
+     studioButton("focusClose","关闭",()=>dialog.close())),nav,feedback),content);
+ dialog.dataset.session=session;
+ dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+ document.body.append(dialog);render();dialog.showModal();
+}
+
 function enemyStrip(d){
  const group=d.live?.foes||[];
  if(!group.length||d.phase==="augment")return null;
@@ -1509,7 +1632,7 @@ async function sendLevel(){
  volWanted=null;
  try{
     const r=await api("/api/cfg",{updates:{master_volume:n}},5000);
-    if(r.master_volume!==n)throw Error("未写入总音量，请确认已启动 r11。");
+    if(r.master_volume!==n)throw Error("未写入总音量，请确认已启动 r12。");
     if(S?.cfg)S.cfg.master_volume=n;
     volUntil=Date.now()+650;
  }catch(e){
@@ -1956,7 +2079,7 @@ function confirmRetention(room,op){
     "释放教练保留的"+label+"连接？原 ID、绑定和设定都保留。");
 }
 async function checkCoachSession(room,target="",op=""){
- if(S.coach_revision!==11)throw Error("教练后台仍是旧版本，请关闭教练并重新启动。");
+ if(S.coach_revision!==COACH_UI_REVISION)throw Error("教练后台仍是旧版本，请关闭教练并重新启动。");
  if(op==="wait-codex"){
     const close=$(room==="match"?"gameClose":"closeDesk");
     if(!close||!close.closest("dialog")?.open)throw Error("请在当前面板重新操作。");
@@ -1978,14 +2101,107 @@ async function checkCoachSession(room,target="",op=""){
  return fromStudio("/api/conversation",{action:op||(create?"new-codex":"check-codex"),room,provider:"codex-local",target,confirmed:true},create?125000:65000);
 }
 async function checkCoachService(provider){
- if(S.coach_revision!==11)throw Error("教练后台仍是旧版本，请关闭教练并重新启动。");
+ if(S.coach_revision!==COACH_UI_REVISION)throw Error("教练后台仍是旧版本，请关闭教练并重新启动。");
  const r=await fromStudio("/api/conversation",{action:"probe",provider},42000);
  const t=r.timing;
  const detail=t&&[t.locate,t.login,t.initialize,t.account].every(Number.isFinite)?
    "　查找 "+t.locate+" · 登录 "+t.login+" · 启动 "+t.initialize+" · 账号 "+t.account+" 毫秒":"";
  return r.message+"  总计 "+r.seconds+" 秒。"+detail;
 }
+const roomEffortNames={none:"关闭推理",minimal:"极低",low:"低",medium:"中",high:"高",xhigh:"极高"};
+function roomModelText(room,choice=S?.room_models?.[room]){
+ return choice?.model?choice.model+" · "+(roomEffortNames[choice.effort]||"模型默认"):"沿用原对话";
+}
+function roomModelControl(room,placement="settings"){
+ const side=room==="match"?"局内":"局外";
+ return h("button.modelJump",{type:"button","data-choose-model":room,id:placement+side+"Model",
+   title:"读取当前账号支持的模型和推理档位，不打开对话、不发送消息",on:{click:()=>openRoomModel(room)}},
+   h("b",0,side+" GPT 模型"),h("span",{"data-model-label":room},roomModelText(room)),h("span",{"aria-hidden":"true"},"▾"));
+}
+function syncRoomLabels(d){
+ for(const tag of document.querySelectorAll("[data-model-label]")){
+   const side=tag.dataset.modelLabel,next=roomModelText(side,d.room_models?.[side]||{});
+   if(tag.textContent!==next)tag.textContent=next;
+ }
+}
+function openRoomModel(room){
+ if($("roomModels"))return;
+ const match=room==="match", label=match?"局内":"局外";
+ const dialog=h("dialog",{id:"roomModels","aria-labelledby":"roomModelTitle"});
+ const note=h("p.modelHint",{id:"roomModelStatus",role:"status","aria-live":"polite"});
+ const model=h("select",{id:"roomModel","aria-label":"GPT 模型"});
+ const effort=h("select",{id:"roomEffort","aria-label":"推理强度"});
+ const close=studioButton("roomModelClose","关闭",()=>dialog.close());
+ const refresh=studioButton("roomRefresh","刷新列表",()=>load());
+ const apply=studioButton("roomApply","保存选择",save,".primary");
+ const inherit=studioButton("roomInherit","沿用原对话",()=>{model.value="";choice();});
+ const old=S.room_models?.[room]||{};
+ let rows=[],working=false;
+ const option=(value,name)=>h("option",{value},name);
+ function inform(text,error=false){note.textContent=text;note.classList.toggle("modelProblem",error);}
+ function lock(busy){
+   working=busy;refresh.disabled=busy;apply.disabled=busy;inherit.disabled=busy;
+   model.disabled=busy||!rows.length;effort.disabled=busy||effort.options.length<2;
+ }
+ function choice(initial=false){
+   const row=rows.find(i=>i.model===model.value);
+   const levels=row?.efforts||[];
+   effort.replaceChildren(option("",row?.standard?"模型默认 · "+(roomEffortNames[row.standard]||row.standard):row?"模型默认":"沿用原对话"),
+      ...levels.map(v=>option(v,(roomEffortNames[v]||v)+" · "+v)));
+   if(initial&&row?.model===old.model&&levels.includes(old.effort))effort.value=old.effort;
+   else effort.value="";
+   effort.disabled=working||levels.length===0;
+   const missing=model.value&&!row,conflict=match&&S.cfg.send_images!=="never"&&row?.inputs?.length&&!row.inputs.includes("image");
+   apply.disabled=!!(working||missing||conflict);
+   if(missing)inform("当前账号的列表中没有已保存的模型。请重新选，原设置暂时保留。",true);
+   else if(conflict)inform("这个模型只接收文字。局内开启了发图，请选支持图片的模型，或先关闭发图。",true);
+   else if(initial&&row&&old.effort&&!levels.includes(old.effort))inform("已保存的档位不可用。请重新选择推理强度并保存。",true);
+   else inform(row?"将从下一条新消息开始使用。":"不覆盖模型和推理设置，沿用该对话当时的选择。");
+ }
+ async function load(){
+   if(working)return;
+   lock(true);inform("正在读取当前账号的可用模型。不会发消息或打开对话。");
+   try{
+     const result=await fromStudio("/api/room-models",{action:"catalog"},50000);
+     if(!dialog.open)return;
+     rows=result.models;
+     model.replaceChildren(option("","沿用原对话"),...rows.map(r=>option(r.model,r.model+(r.default?" · 账号默认":"")+
+        (r.inputs?.length?(r.inputs.includes("image")?" · 支持图片":" · 仅文字"):""))));
+     if(old.model&&!rows.some(r=>r.model===old.model))model.append(option(old.model,old.model+" · 暂不可选"));
+     model.value=old.model||"";
+     lock(false);choice(true);
+   }catch(e){
+     if(!dialog.open)return;
+     lock(false);apply.disabled=true;inform(errorText(e)+" 原设置未改。可刷新列表或选「沿用原对话」。",true);
+   }
+ }
+ async function save(){
+   if(working||apply.disabled)return;
+   lock(true);
+   try{
+     const res=await fromStudio("/api/room-models",{action:"save",room,model:model.value,effort:effort.value});
+     S.room_models={...S.room_models,[room]:res.choice};syncRoomLabels(S);
+     if(dialog.open)dialog.close();
+     notify(label+" GPT 已保存 · "+roomModelText(room,res.choice)+"。下一条新消息生效。");
+   }catch(e){lock(false);choice();inform(errorText(e),true);}
+ }
+ model.onchange=()=>choice();
+ model.append(option(old.model||"",roomModelText(room,old)));
+ effort.append(option("","等待列表"));
+ const title=h("h2",{id:"roomModelTitle"},label+"对话的 GPT 模型");
+ const intro=match?"开局资料、F6、F7 和局内聊天使用这个选择。":"局外指定对话、聊天和发到局外的详细分析使用这个选择。";
+ dialog.append(h(".roomModelBox",0,h(".row.wrap",0,h(".g",0,title),close),
+   h("p",0,intro+" 仅适用于 Codex 空闲续聊。"),
+   h("div.modelSaved",0,"已保存　",roomModelText(room,old)),
+   h("label",{for:"roomModel"},"GPT 模型"),model,h("label",{for:"roomEffort"},"推理强度"),effort,note,
+   h("p.faint",0,"按局内、局外分别记住。保存不发消息，角色、音色和对话 ID 保持不变。发送后，所选模型和档位可能成为该对话后续的默认设置。"),
+   h(".row.wrap",0,refresh,inherit,h(".g"),apply)));
+ dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+ document.body.append(dialog);dialog.showModal();load();
+}
+
 function linkPanel(dialog){
+ const deskModel=roomModelControl("lobby","desk");
  const prefs="user-selected-ai-chats-v1";
  let pins=[];
  try{pins=JSON.parse(localStorage.getItem(prefs)||'[]');if(!Array.isArray(pins))pins=[];}catch{}
@@ -2135,7 +2351,7 @@ function linkPanel(dialog){
  const drop=studioButton("deskRelease","释放连接",()=>prepare(false,"release-codex"));
  const sessionTools=h(".chatControls.sessionTools",0,inspect,keep,waitID,drop,create);
  const change=()=>{
-   setupNote.hidden=true;sessionTools.hidden=provider.value!=="codex-local";
+   setupNote.hidden=true;sessionTools.hidden=deskModel.hidden=provider.value!=="codex-local";
    openRole.hidden=!directProvider(provider.value);
    probe.hidden=!provider.value.startsWith("codex-");
    deskSeq++;deskSending=false;syncLock(false);cancelDictation();recording.open=false;
@@ -2215,7 +2431,7 @@ function linkPanel(dialog){
  provider.onchange=()=>{changed=true;id.value="";alias.value="";list.value="";change();bindStatus.textContent="填写完整 ID 后将更新 "+ownerName+" 的绑定。";};
  id.oninput=()=>{setupNote.hidden=true;idle.checked=false;list.value="";if(answer.textContent||draft.value||recordSource)change();};
  rebuild();change();
- return h(".toolBody",{id:"toolLink","data-owner":owner},h("h3",0,"指定对话 · "+ownerName),list,provider,hint,id,
+ return h(".toolBody",{id:"toolLink","data-owner":owner},h("h3",0,"指定对话 · "+ownerName),list,provider,deskModel,hint,id,
      h(".chatControls",0,alias,save,remove),
      h(".chatControls.linkAuto",0,h("label",0,remember," 默认绑定给 "+ownerName),forget,probe),
      h("p.chatNote",0,bindStatus),sessionTools,setupNote,h(".chatControls",0,openRole),
@@ -2683,7 +2899,7 @@ function bindingReview(plan){
  const close=()=>modal.close();
  const name=roleTitle(plan.actor),voices=plan.voices||[];
  let card=plan.role, working=false, sending=false;
- if(!card)return trayNotice("请重启到 r11，重新核对绑定。");
+ if(!card)return trayNotice("请重启到 r12，重新核对绑定。");
  const audio=!!(S.cfg.voice_enabled&&S.chat_audio?.endpoint?.ready);
  const options=voices.map((v,i)=>h("option",{value:String(i)},v.label+" · "+v.voice+" · "+v.source));
  const routeKey="coach-link-output-v1."+plan.actor;
@@ -2938,7 +3154,7 @@ function syncTray(d){
  const txt=(id,v)=>{const t=trayId(id);if(t&&t.textContent!==v)t.textContent=v;};
  const a=d.chat_audio||{},actor=roleTitle(s.role);
  if($("confirmBound")?.open&&linkPlan?.actor!==s.role)$("confirmBound").close();
- if(d.coach_revision===11&&linkPlan?.actor!==s.role&&linkReading!==s.role)readPlan(s.role);
+ if(d.coach_revision===COACH_UI_REVISION&&linkPlan?.actor!==s.role&&linkReading!==s.role)readPlan(s.role);
  if(liveLink&&(s.role!==liveLink.actor||s.on||liveLink.seen&&!d.linked_on)){
     dropLink();return;
  }
@@ -3546,6 +3762,8 @@ function gameSummary(d){
 }
 
 function syncGame(d){
+ const focus=$("focusDialog");if(focus?.open&&(!d.live||focus.dataset.session!==d.focus?.session))focus.close();else if(focus?.open)focus.refreshBoard?.();
+ syncRoomLabels(d);
 
  const btn=$("bindMatch"),t=$("matchSummary");
  if(t&&t.textContent!==gameSummary(d))t.textContent=gameSummary(d);
@@ -3668,8 +3886,9 @@ async function openGameDialog(){
    const keep=studioButton("gameKeep","连接并保持",()=>hold("keep-codex"),".primary");
    const waitID=studioButton("gameWait","等待接回",()=>hold("wait-codex"));
    const drop=studioButton("gameRelease","释放连接",()=>hold("release-codex"));
-   const keepLine=h(".gameLine",0,keep,waitID,drop);
-   body.replaceChildren(note,info,hint,h("label",0,"局内对话 ID",uuid),keepLine,h("label",0,"备注",alias),row,extra);
+   const matchModel=roomModelControl("match","game");
+ const keepLine=h(".gameLine",0,keep,waitID,drop);
+   body.replaceChildren(note,info,matchModel,hint,h("label",0,"局内对话 ID",uuid),keepLine,h("label",0,"备注",alias),row,extra);
    actor.onchange=()=>act(async()=>{
       u.switching=true;const id=actor.value;
       try{
@@ -3683,7 +3902,7 @@ async function openGameDialog(){
       const same=p.bound&&provider.value===p.provider&&uuid.value.trim().toLowerCase()===p.target&&alias.value.trim()===p.alias;
       hint.textContent=links[provider.value][1];
       tools.hidden=provider.value!=="codex-local";
-      inspect.disabled=keep.disabled=waitID.disabled=!uuid.value.trim();keepLine.hidden=tools.hidden;
+      inspect.disabled=keep.disabled=waitID.disabled=!uuid.value.trim();keepLine.hidden=matchModel.hidden=tools.hidden;
       bind.disabled=!!same;extra.hidden=!same;
       bind.classList.toggle("primary",!same);
       say(!same?"保存目标只写本机，下一步核对发送内容。":p.active?"当前角色的局内绑定已生效，已有设定不会重复发送。":"目标已保存。请核对角色、对话和发送范围。");
@@ -3789,17 +4008,18 @@ function renderSettings(){
     h("button",{id:"cloudOff",hidden:!v.cloud_armed,on:{click:()=>authorizeVoice(true)}},"撤销教练授权")),
   h("p.wide.dim",{id:"cloudNote",role:"status"})
  ]:null;
- d.replaceChildren(h(".row.setTop",0,h("h2",0,"教练设置",h("span.faint",0,"v"+S.ver+(S.coach_revision===11?" · r11 海斗公开版":" · 请重启教练"))),h("span.faint",{id:"setMsg",role:"status"},"修改即时保存"),h("button.danger",{id:"cfgExit","aria-haspopup":"dialog",on:{click:askQuit}},"关闭教练"),h("button.primary",{id:"cfgDone",on:{click:()=>d.close()}},"完成")),cfgNav(),
+ d.replaceChildren(h(".row.setTop",0,h("h2",0,"教练设置",h("span.faint",0,"v"+S.ver+(S.coach_revision===COACH_UI_REVISION?" · r12 海斗公开版":" · 请重启教练"))),h("span.faint",{id:"setMsg",role:"status"},"修改即时保存"),h("button.danger",{id:"cfgExit","aria-haspopup":"dialog",on:{click:askQuit}},"关闭教练"),h("button.primary",{id:"cfgDone",on:{click:()=>d.close()}},"完成")),cfgNav(),
  group("answer","ai","回答与连接",
 
  h(".wide.row.wrap.callout",0,h(".g",0,h("b",0,"局内专用对话"),h("p",{id:"matchSummary"},gameSummary(S))),cfgShortcut("bindMatch","绑定局内对话",openGameDialog,".primary")),
  h(".wide.row.wrap.callout",0,h(".g",0,h("b",0,"局外指定对话"),h("p",{id:"connectHint"})),cfgShortcut("connectConversation","连接局外对话",()=>openDesk(0))),
- h(".wide.row.wrap",0,h("button",{id:"goLogin",on:{click:()=>goCfg("login")}},"登录或切换账号"),h("p.faint.g",0,S.game_chat?.enabled?"局内使用已绑定平台。要改用普通回答方式，请先停用专用通道。":"下方为未绑定局内对话时的普通回答方式。")),
+ h(".wide.roomSwitch",0,roomModelControl("match"),roomModelControl("lobby")),
+ h(".wide.row.wrap",0,h("button",{id:"goLogin",on:{click:()=>goCfg("login")}},"登录或切换账号"),h("p.faint.g",0,S.game_chat?.enabled?"上方可单独选两处 GPT 模型，无需解绑。仅影响 Codex 空闲续聊。":"上方设置指定对话。下方设置未绑定时的普通回答。")),
  S.game_chat?.enabled?null:sel("answer_by","回答方式",[["gpt","GPT（ChatGPT · Codex）"],["claude","Claude Code"]]),
  S.game_chat?.enabled?null:mode==="gpt"?[sel("gpt_model","GPT 模型",[["auto","自动选择"]]),sel("gpt_effort","推理强度",[["low","低 · 优先速度"],["medium","中 · 均衡"],["high","高 · 深入分析"]])]:mode==="claude"?sel("claude_model","Claude 模型",Object.entries(S.bridge.claude.models||{})):null,
  h("div.wide",{id:"answerState",role:"status"}),
  !S.game_chat?.enabled&&mode==="gpt"?h(".wide.row.wrap",0,h("button",{id:"gptTest",on:{click:testGPT}},"测试 GPT 连接"),h("span.g",{id:"result",role:"status"})):null,
- sw("bridge_enabled","AI 回答"),S.game_chat?.enabled?h("p.faint.wide",0,"只在开局静默同步一次。不会自动发送阵亡提问或赛后复盘。"):sw("auto_enabled","自动提问与赛后复盘"),
+ sw("bridge_enabled","AI 回答"),S.game_chat?.enabled?h("p.faint.wide",0,"开局资料静默同步一次，阵容简报独立开关。不会自动发局内阵亡提问。"):sw("auto_enabled","自动提问与赛后复盘"),
  h("p.faint.wide",0,"本机读牌无需登录。只将提问交给选中的服务，连接失败不会自动切换账号。")),
  group("login","ai","账号登录",cfgAccounts()),
  group("billing","ai","云端账单",costCenter()),
@@ -3835,7 +4055,8 @@ function renderSettings(){
   h(".wide.row.wrap.callout",0,h(".g",0,h("b",0,cloud?"云端音色与授权":local?"角色音色与语气":"字幕与提示音"),
   h("p",0,cloud?"选择供应商、设置音色 ID 或检查干声。":local?"参考声音、说话速度与情绪强度。":"调整提示音、音量、字号和技能栏上沿的位置。")),
   h("button",{id:"toneShortcut",on:{click:()=>goCfg("tone")}},cloud?"配置云端音色":local?"选择本地音色":"调整字幕与声音")),
-   sw("enemy_alerts","敌方召唤师技能与大招播报"),
+   sw("team_intro","开局配合简报"),h("p.faint.wide",0,"只按可见英雄讲配合。开局同步保持静默，不调用聊天模型。"),
+ sw("enemy_alerts","敌方技能与个人难点"),
  sel("freq","提醒频率",[["少","少 · 只说要紧的"],["标准","标准"],["多","多 · 经常提醒"]]),
   local?[h("p.wide.dim.previewLabel",{id:"previewHint"},"用同一句话对比语气。选择仅用于试听，实战按场景切换。"),
  h("label",{for:"previewMood"},"试听语气"),
@@ -3945,7 +4166,7 @@ function draw(keep){
  if(!$("tabs").children.length)$("tabs").replaceChildren(...TABS.map(([k,n])=>h("button",{"data-id":k,on:{click:()=>navigate(k)}},glyph(k),n)));
  for(const el of $("tabs").children){const active=tab===el.dataset.id;el.classList.toggle("on",active);if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");}
  const D=pin&&S.live?{...S,deep:{...S.deep,live:pin.secs}}:S;
- const v=tab==="live"?(S.live?h(".stack",0,hud(S),buyBar(S),enemyStrip(S),S.phase==="augment"?null:deepBar(S),VIEW[S.phase](D,S.guide||{})):VIEW[S.phase](S,S.guide||{})):tab==="hero"?(hero?h(".stack",0,h("div",0,h("button",{on:{click:()=>{hero=null;last={};draw();}}},"回到全部英雄")),heroData?heroPage(heroData):h("p.dim",0,"正在读取")):heroList()):tab==="deep"?deepPage():logsPage();
+ const v=tab==="live"?(S.live?h(".stack",0,hud(S),buyBar(S),focusBand(S),enemyStrip(S),S.phase==="augment"?null:deepBar(S),VIEW[S.phase](D,S.guide||{})):VIEW[S.phase](S,S.guide||{})):tab==="hero"?(hero?h(".stack",0,h("div",0,h("button",{on:{click:()=>{hero=null;last={};draw();}}},"回到全部英雄")),heroData?heroPage(heroData):h("p.dim",0,"正在读取")):heroList()):tab==="deep"?deepPage():logsPage();
  const focused=m.contains(document.activeElement)?document.activeElement:null;
  const key=focused?.tagName==="BUTTON"?focused.textContent:null;
  const showAll=keep&&m.querySelector("details[open]:not(#barMic)");

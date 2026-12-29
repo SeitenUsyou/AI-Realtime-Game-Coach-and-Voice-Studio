@@ -15,9 +15,13 @@
 ### Accounts and conversations
 
 1. Connect an installed official client in 设置 → 账号登录. Select the persona separately from the provider. Supply the correct conversation ID for the client. A ChatGPT web URL cannot substitute for a local Codex thread ID.
-2. Use 回答与连接 → 管理局内对话 for games and 声音与对话 → 指定对话 for the lobby. Reserve two different idle chats. Verify account, role text and data scope before sending the setup once. Existing setups can be marked after checking. Binding alone sends no message.
+2. Use 回答与连接 → 绑定局内对话 (管理局内对话 after linking) for games and 声音与对话 → 指定对话 for the lobby. Reserve two different idle chats. Verify account, role text and data scope before sending the setup once. Existing setups can be marked after checking. Binding alone sends no message.
 3. Choose 连接并保持 before viewing that Codex thread elsewhere. If occupied, use 等待接回. Cancel waiting or let the original process release it normally. A non-sharing process can hold a thread beyond the wait. Avoid typing in both windows and check the thread before retrying an uncertain send.
 4. The dedicated game thread syncs match context silently at the start. Death does not ask an automatic in-game question. Optional lobby reviews can include game replies and respond to personal kills or deaths, epic monsters, aces, confirmed augments and major items. Kills are grouped after about 30 seconds. Events received during writing can be appended. Reading a full review aloud is a separate choice.
+
+5. In 设置 → 回答与连接, use 局内 GPT 模型 and 局外 GPT 模型. Refresh with 刷新列表, choose a model and supported reasoning effort, then click 保存选择. Refreshing reads the current client's model catalog without sending messages or opening chats. The next new turn uses your selection. Reviews follow the lobby room. Choose an image-capable model when sending screenshots.
+6. In a match, open 实战 → 阵容与难点 for setups and recovery options. In 标记难点, select an enemy, then a skill. Click again to remove the local flag. Tips rely on visible match state and bundled descriptions. Skill use and cooldowns are unknown.
+7. Under 设置 → 语音输出, toggle 开局配合简报 for the local roster briefing or 敌方技能与个人难点 for enemy alerts. Questions and card comparisons take priority. Match sync remains silent. Cloud speech sends spoken text to your chosen provider and can incur charges.
 
 ### Voices, consent and storage
 
